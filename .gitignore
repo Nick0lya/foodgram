@@ -1,6 +1,9 @@
 frontend/node_modules
 infra/frontend/build
-.env
+_Plan/
+tokens.txt
+*_orig.*
+
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
