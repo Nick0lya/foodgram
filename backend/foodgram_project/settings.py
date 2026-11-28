@@ -6,12 +6,15 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+PAGINATE_SIZE = os.getenv('PAGINATE_SIZE', default=10)
+
 load_dotenv(BASE_DIR / '.env')
 
 # --- Базовые настройки -------------------------------------------------------
 SECRET_KEY = os.getenv(
     'SECRET_KEY',
-    default='django-insecure-)w#)ki$6ugcn&8!$bco(1+37^533_)ky5)mlqlcjmwmwvkx7*n')
+    default='django-insecure-)w#)ki$6ugcn&8!$bco(1+37^533_)ky5)mlqlcjmwmwvkx7*n'
+)
 
 DEBUG = os.getenv('DEBUG', default='False') == 'True'
 
@@ -112,20 +115,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # --- CORS и DRF --------------------------------------------------------------
-# REST_FRAMEWORK = {
-#     'DEFAULT_PERMISSION_CLASSES': [
-#         'rest_framework.permissions.IsAuthenticated', 
-#     ],
-
-#     'DEFAULT_AUTHENTICATION_CLASSES': [
-#         'rest_framework.authentication.TokenAuthentication',
-#     ],
-
-#     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-#     'PAGE_SIZE': 10,
-
-# }
-
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework.authentication.TokenAuthentication',
@@ -134,14 +123,16 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.AllowAny',
         # 'rest_framework.permissions.IsAuthenticated', 
     ],
-    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
-    'PAGE_SIZE': 10,
+    # 'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'DEFAULT_PAGINATION_CLASS': 'recipes.pagination.CustomPagination',
+    'PAGE_SIZE': PAGINATE_SIZE,
 }
 
 # --- DJOSER--------------------------------------------------------------
 DJOSER = {
     'LOGIN_FIELD': 'email',
-    'USER_CREATE_PASSWORD_RETYPE': True,
+    'USER_CREATE_PASSWORD_RETYPE': False,
+    'TOKEN_MODEL': 'rest_framework.authtoken.models.Token',
     'SERIALIZERS': {
         'user_create': 'users.serializers.CustomUserCreateSerializer',
         'user': 'users.serializers.CustomUserSerializer',
@@ -180,4 +171,28 @@ if not DEBUG:
 CSRF_TRUSTED_ORIGINS = [
     f'https://{host}' for host in ALLOWED_HOSTS
     if host not in ('localhost', '127.0.0.1')
+]
+
+
+# --- Настройки безопасности для HTTPS ---
+USE_HTTPS = os.getenv('USE_HTTPS', 'False') == 'True'
+
+if not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = False  # Редирект делает Nginx, не Django
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = 'DENY'
+
+    SESSION_COOKIE_SECURE = USE_HTTPS
+    CSRF_COOKIE_SECURE = USE_HTTPS
+    SECURE_HSTS_SECONDS = 31536000 if USE_HTTPS else 0
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = USE_HTTPS
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        'CSRF_TRUSTED_ORIGINS',
+        'http://localhost,http://127.0.0.1'
+    ).split(',')
+    if origin.strip()
 ]

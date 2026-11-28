@@ -1,0 +1,12 @@
+[run]
+source = .
+omit =
+    */migrations/*
+    */tests/*
+    */venv/*
+    manage.py
+    foodgram_project/*
+
+[report]
+show_missing = True
+skip_covered = False

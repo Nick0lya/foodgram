@@ -1,0 +1,38 @@
+# Виртуальное окружение
+venv/
+env/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# Переменные окружения (никогда не коммитим секреты)
+.env
+.env.local
+
+# База данных
+db.sqlite3
+db.sqlite3-journal
+
+# Медиа и статика (создаются в контейнере)
+media/
+static/
+
+# IDE и системные файлы
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Тесты и документация
+.pytest_cache/
+.coverage
+htmlcov/
+*.md

@@ -1,40 +1,68 @@
 import json
+from pathlib import Path
+
+from django.conf import settings
 from django.core.management.base import BaseCommand
+
 from recipes.models import Ingredient
 
 
 class Command(BaseCommand):
-    help = 'Загрузка ингредиентов из JSON файла'
-
-    def handle(self, *args, **kwargs):
+    """Команда для загрузки ингредиентов из JSON-файла."""
+    
+    help = 'Загрузка ингредиентов из JSON (по умолчанию: data/ingredients.json)'
+    
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--file',
+            type=str,
+            default='data/ingredients.json',
+            help='Путь к JSON-файлу относительно корня проекта'
+        )
+        parser.add_argument(
+            '--clear',
+            action='store_true',
+            help='Удалить все существующие ингредиенты перед загрузкой'
+        )
+    
+    def handle(self, *args, **options):
+        # КЛЮЧЕВОЕ: путь строится от BASE_DIR, а не от рабочего каталога
+        file_path = settings.BASE_DIR / options['file']
+        
+        if not Path(file_path).exists():
+            self.stdout.write(
+                self.style.ERROR(f'Файл {file_path} не найден')
+            )
+            return
+        
+        if options['clear']:
+            deleted_count, _ = Ingredient.objects.all().delete()
+            self.stdout.write(
+                self.style.WARNING(f'Удалено ингредиентов: {deleted_count}')
+            )
+        
         try:
-            # Путь относительно BASE_DIR (корень репозитория)
-            with open('../data/ingredients.json', 'r', encoding='utf-8') as f:
+            with open(file_path, 'r', encoding='utf-8') as f:
                 ingredients_data = json.load(f)
-
-                ingredients = []
-                for item in ingredients_data:
-                    ingredients.append(
-                        Ingredient(
-                            name=item['name'],
-                            measurement_unit=item['measurement_unit']
-                        )
-                    )
-
-                # Bulk create для производительности
-                Ingredient.objects.bulk_create(
-                    ingredients, ignore_conflicts=True)
-
-                self.stdout.write(
-                    self.style.SUCCESS(
-                        f'Успешно загружено {len(ingredients)} ингредиентов'
-                    )
-                )
-        except FileNotFoundError:
+        except json.JSONDecodeError as e:
             self.stdout.write(
-                self.style.ERROR('Файл data/ingredients.json не найден')
+                self.style.ERROR(f'Ошибка разбора JSON: {e}')
             )
-        except Exception as e:
-            self.stdout.write(
-                self.style.ERROR(f'Ошибка при загрузке: {str(e)}')
+            return
+        
+        ingredients = [
+            Ingredient(
+                name=item['name'],
+                measurement_unit=item['measurement_unit']
             )
+            for item in ingredients_data
+        ]
+        
+        created = Ingredient.objects.bulk_create(
+            ingredients,
+            ignore_conflicts=True
+        )
+        
+        self.stdout.write(
+            self.style.SUCCESS(f'Загружено ингредиентов: {len(created)}')
+        )

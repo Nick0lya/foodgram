@@ -1,4 +1,5 @@
 from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.db import models
 
 
@@ -43,7 +44,8 @@ class User(AbstractUser):
     username = models.CharField(
         'Уникальный никнейм',
         unique=True,
-        max_length=150
+        max_length=150,
+        validators=[UnicodeUsernameValidator()]
     )
     first_name = models.CharField(
         'Имя',
@@ -58,7 +60,7 @@ class User(AbstractUser):
         upload_to='users/avatars/',
         blank=True,
         null=True,
-        default='users/avatars/default.jpg'
+        default='users/avatars/default.jpg'  # убрать, если такого файл нет
     )
 
     USERNAME_FIELD = 'email'  # вход по email
