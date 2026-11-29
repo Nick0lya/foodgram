@@ -262,21 +262,3 @@ class RecipeViewSet(viewsets.ModelViewSet):
             response.write(f'{name} ({unit}) — {amount}\n')
 
         return response
-
-    # def update(self, request, *args, **kwargs):
-    #     """Полное обновление рецепта (PUT)."""
-    #     partial = kwargs.pop('partial', False)
-    #     instance = self.get_object()
-    #     serializer = self.get_serializer(
-    #         instance,
-    #         data=request.data,
-    #         partial=partial
-    #     )
-    #     serializer.is_valid(raise_exception=True)
-    #     self.perform_update(serializer)
-    #     return self._return_full_recipe(instance, status.HTTP_200_OK)
-
-    # def partial_update(self, request, *args, **kwargs):
-    #     """Частичное обновление рецепта (PATCH)."""
-    #     kwargs['partial'] = True
-    #     return self.update(request, *args, **kwargs)

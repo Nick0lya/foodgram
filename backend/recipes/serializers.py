@@ -175,38 +175,80 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
 
         return ingredients_data
 
+    # def validate(self, data):
+    #     """Валидация данных рецепта."""
+    #     ingredients = data.get('ingredients')
+    #     tags = data.get('tags')
+
+    #     # if not ingredients:
+    #     #     raise serializers.ValidationError(
+    #     #         {'ingredients': 'Добавьте хотя бы один ингредиент'}
+    #     #     )
+
+    #     # Валидация тегов
+    #     if not tags:
+    #         raise serializers.ValidationError(
+    #             {'tags': 'Добавьте хотя бы один тег'}
+    #         )
+
+    #     # Проверка уникальности тегов
+    #     tag_ids = [tag.id for tag in tags]
+    #     if len(tag_ids) != len(set(tag_ids)):
+    #         raise serializers.ValidationError(
+    #             {'tags': 'Теги не должны повторяться'}
+    #         )
+
+    #     # Валидация ингредиентов
+    #     data['ingredients'] = self._validate_ingredients(ingredients)
+
+    #     # # Проверка на дубликаты ингредиентов
+    #     # ingredient_ids = [item['id'] for item in ingredients]
+    #     # if len(ingredient_ids) != len(set(ingredient_ids)):
+    #     #     raise serializers.ValidationError(
+    #     #         {'ingredients': 'Ингредиенты не должны повторяться'}
+    #     #     )
+
+    #     return data
+
+    # def validate(self, data):
+    #     """Валидация с учётом частичного обновления (PATCH)."""
+    #     tags = data.get('tags')
+    #     if tags is not None:
+    #         if not tags:
+    #             raise serializers.ValidationError(
+    #                 {'tags': 'Добавьте хотя бы один тег'}
+    #             )
+    #         tag_ids = [tag.id for tag in tags]
+    #         if len(tag_ids) != len(set(tag_ids)):
+    #             raise serializers.ValidationError(
+    #                 {'tags': 'Теги не должны повторяться'}
+    #             )
+
+    #     ingredients = data.get('ingredients')
+    #     if ingredients is not None:
+    #         data['ingredients'] = self._validate_ingredients(ingredients)
+
+    #     return data
+
     def validate(self, data):
-        """Валидация данных рецепта."""
-        ingredients = data.get('ingredients')
+        """Валидация данных рецепта (обязательные поля — и для PUT, и для PATCH)."""
         tags = data.get('tags')
-
-        # if not ingredients:
-        #     raise serializers.ValidationError(
-        #         {'ingredients': 'Добавьте хотя бы один ингредиент'}
-        #     )
-
-        # Валидация тегов
         if not tags:
             raise serializers.ValidationError(
                 {'tags': 'Добавьте хотя бы один тег'}
             )
-
-        # Проверка уникальности тегов
         tag_ids = [tag.id for tag in tags]
         if len(tag_ids) != len(set(tag_ids)):
             raise serializers.ValidationError(
                 {'tags': 'Теги не должны повторяться'}
             )
 
-        # Валидация ингредиентов
+        ingredients = data.get('ingredients')
+        if not ingredients:
+            raise serializers.ValidationError(
+                {'ingredients': 'Добавьте хотя бы один ингредиент'}
+            )
         data['ingredients'] = self._validate_ingredients(ingredients)
-
-        # # Проверка на дубликаты ингредиентов
-        # ingredient_ids = [item['id'] for item in ingredients]
-        # if len(ingredient_ids) != len(set(ingredient_ids)):
-        #     raise serializers.ValidationError(
-        #         {'ingredients': 'Ингредиенты не должны повторяться'}
-        #     )
 
         return data
 

@@ -1,4 +1,5 @@
 """CRUD рецептов, контракт ответа и права доступа."""
+import json
 import pytest
 
 from recipes.models import Recipe
@@ -30,9 +31,16 @@ class TestRead:
         assert set(response.data['ingredients'][0]) == {
             'id', 'name', 'measurement_unit', 'amount'}
 
+    # def test_amount_is_number(self, anon_client, recipe):
+    #     amount = anon_client.get(
+    #         detail_url(recipe.id)).data['ingredients'][0]['amount']
+    #     assert isinstance(amount, (int, float)) and not isinstance(amount, bool)
+
     def test_amount_is_number(self, anon_client, recipe):
-        amount = anon_client.get(
-            detail_url(recipe.id)).data['ingredients'][0]['amount']
+        """В JSON, который уходит клиенту, amount — число, а не строка."""
+        response = anon_client.get(detail_url(recipe.id))
+        payload = json.loads(response.content)
+        amount = payload['ingredients'][0]['amount']
         assert isinstance(amount, (int, float)) and not isinstance(amount, bool)
 
     def test_flags_false_for_anonymous(self, anon_client, recipe):
@@ -83,12 +91,31 @@ class TestUpdate:
         assert recipe.recipe_ingredients.count() == 1
         assert recipe.recipe_ingredients.first().ingredient == second_ingredient
 
-    def test_patch_partial(self, author_client, recipe):
+    # def test_patch_partial(self, author_client, recipe):
+    #     response = author_client.patch(
+    #         detail_url(recipe.id), {'name': 'Только имя'}, format='json')
+    #     assert response.status_code == 200
+    #     assert response.data['name'] == 'Только имя'
+    #     assert response.data['text'] == recipe.text
+
+    def test_patch_with_full_payload(self, author_client, recipe, recipe_payload):
+        recipe_payload['name'] = 'Обновлено через PATCH'
         response = author_client.patch(
-            detail_url(recipe.id), {'name': 'Только имя'}, format='json')
+            detail_url(recipe.id), recipe_payload, format='json')
         assert response.status_code == 200
-        assert response.data['name'] == 'Только имя'
-        assert response.data['text'] == recipe.text
+        assert set(response.data) == RECIPE_FIELDS
+        assert response.data['name'] == 'Обновлено через PATCH'
+        recipe.refresh_from_db()
+        assert recipe.name == 'Обновлено через PATCH'
+
+    @pytest.mark.parametrize('field', ['tags', 'ingredients'])
+    def test_patch_requires_field(self, author_client, recipe, recipe_payload, field):
+        """Контракт коллекции: tags и ingredients обязательны и при PATCH."""
+        recipe_payload.pop(field)
+        response = author_client.patch(
+            detail_url(recipe.id), recipe_payload, format='json')
+        assert response.status_code == 400
+        assert field in response.data
 
     def test_stranger_forbidden(self, stranger_client, recipe, recipe_payload):
         response = stranger_client.put(
