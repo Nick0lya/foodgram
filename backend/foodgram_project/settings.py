@@ -6,15 +6,16 @@ from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-PAGINATE_SIZE = os.getenv('PAGINATE_SIZE', default=10)
+PAGINATE_SIZE = int(os.getenv('PAGINATE_SIZE', default=10))
 
 load_dotenv(BASE_DIR / '.env')
 
 # --- Базовые настройки -------------------------------------------------------
-SECRET_KEY = os.getenv(
-    'SECRET_KEY',
-    default='django-insecure-)w#)ki$6ugcn&8!$bco(1+37^533_)ky5)mlqlcjmwmwvkx7*n'
-)
+SECRET_KEY = os.getenv('SECRET_KEY'),
+    # default='django-insecure-)w#)ki$6ugcn&8!$bco(1+37^533_)ky5)mlqlcjmwmwvkx7*n')
+
+if not SECRET_KEY:
+    raise RuntimeError('Переменная окружения SECRET_KEY не задана')
 
 DEBUG = os.getenv('DEBUG', default='False') == 'True'
 
@@ -158,15 +159,36 @@ MAILERS = {
 }
 
 # --- Настройки безопасности для HTTPS ----------------------------------------
+USE_HTTPS = os.getenv('USE_HTTPS', 'False') == 'True'
+
+# if not DEBUG:
+#     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+#     SESSION_COOKIE_SECURE = True
+#     CSRF_COOKIE_SECURE = True
+#     SECURE_SSL_REDIRECT = False  # Редирект делает Nginx, не Django
+#     SECURE_HSTS_SECONDS = 31536000  # 1 год
+#     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+#     SECURE_CONTENT_TYPE_NOSNIFF = True
+#     X_FRAME_OPTIONS = 'DENY'
+
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
-    SECURE_SSL_REDIRECT = False  # Редирект делает Nginx, не Django
-    SECURE_HSTS_SECONDS = 31536000  # 1 год
-    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_SSL_REDIRECT = False          # редирект делает nginx
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = 'DENY'
+
+    SESSION_COOKIE_SECURE = USE_HTTPS
+    CSRF_COOKIE_SECURE = USE_HTTPS
+    SECURE_HSTS_SECONDS = 31536000 if USE_HTTPS else 0
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = USE_HTTPS
+
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        'CSRF_TRUSTED_ORIGINS', 'http://localhost,http://127.0.0.1'
+    ).split(',')
+    if origin.strip()
+]
 
 CSRF_TRUSTED_ORIGINS = [
     f'https://{host}' for host in ALLOWED_HOSTS
