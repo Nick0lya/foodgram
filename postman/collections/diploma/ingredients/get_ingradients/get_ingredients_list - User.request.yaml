@@ -1,0 +1,45 @@
+$kind: http-request
+name: get_ingredients_list // User
+url: "{{baseUrl}}/api/ingredients/"
+method: GET
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0g3l}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      const responseData = pm.response.json();
+      const responseSchema = {
+          "type": "array",
+          "items": {
+              "type": "object",
+              "properties": {
+                  "id": {"type": "number"},
+                  "name": {"type": "string"},
+                  "measurement_unit": {"type": "string"},
+              },
+              "required": ["id", "name", "measurement_unit"],
+              "additionalProperties": false
+          }
+      };
+
+      pm.test("Статус-код ответа должен быть 200", function () {
+          pm.expect(
+              pm.response.status,
+              "Запрос зарегистрированного пользователя должен вернуть ответ со статус-кодом 200"
+          ).to.be.eql("OK");
+      });
+      pm.test('Структура ответа должна соответствовать ожидаемой', function () {
+          pm.response.to.have.jsonSchema(responseSchema);
+          pm.expect(
+              responseData.length >= 2,
+              "Создайте в БД как минимум два ингредиента для корректной работы коллекции запросов"
+          )
+          pm.collectionVariables.set("firstIndredientId", responseData[0].id);
+          pm.collectionVariables.set('ingredientNameFirstLatter', responseData[0].name.slice(0,1))
+          pm.collectionVariables.set("secondIndredientId", responseData[1].id);
+      });
+    language: text/javascript
+order: 2000

@@ -1,0 +1,20 @@
+$kind: http-request
+name: create_self_subscription // User
+url: "{{baseUrl}}/api/users/{{userId}}/subscribe/"
+method: POST
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0g3l}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 400", function () {
+          pm.expect(
+              pm.response.status,
+              "При попытке создания подписки на самого себя должен вернуться ответ со статусом 400"
+          ).to.be.eql("Bad Request");
+      });
+    language: text/javascript
+order: 3000

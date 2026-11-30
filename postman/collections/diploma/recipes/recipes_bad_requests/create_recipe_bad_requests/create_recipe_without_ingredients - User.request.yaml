@@ -1,0 +1,33 @@
+$kind: http-request
+name: create_recipe_without_ingredients // User
+url: "{{baseUrl}}/api/recipes/"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "tags": [
+        {{firstTagId}},
+        {{secondTagId}}
+      ],
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAgMAAABieywaAAAACVBMVEUAAAD///9fX1/S0ecCAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAACklEQVQImWNoAAAAggCByxOyYQAAAABJRU5ErkJggg==",
+      "name": "Рецепт без ингредиентов",
+      "text": "Не знаю как такое готовить",
+      "cooking_time": 90
+    }
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0g3l}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 400", function () {
+          pm.expect(
+              pm.response.status,
+              "Если в запросе на создание рецепта отсутствует поле `ingredients` - должен вернуться ответ со статусом 400"
+          ).to.be.eql("Bad Request");
+      });
+    language: text/javascript
+order: 1000

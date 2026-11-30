@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/token/login/"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "email": {{secondUserUsername}},
+        "password": "randomPassword"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 400", function () {
+          pm.expect(
+              pm.response.status,
+              "Если запрос содержит некорректный пароль должен вернуться ответ со статусом 400"
+          ).to.be.eql("Bad Request")
+      });
+    language: text/javascript
+order: 1000

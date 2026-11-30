@@ -1,0 +1,27 @@
+$kind: http-request
+name: patch_tag // User
+url: "{{baseUrl}}/api/tags/{{firstTagId}}/"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+        "name": "Завтрак",
+        "slug": "breakfast"
+    }
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0g3l}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("Статус-код ответа должен быть 405", function () {
+          pm.expect(
+              pm.response.status,
+              "Запрос на обновление тега должен вернуть ответ со статус-кодом 405"
+          ).to.be.eql("Method Not Allowed");
+      });
+    language: text/javascript
+order: 4000

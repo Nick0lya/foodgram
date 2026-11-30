@@ -1,0 +1,69 @@
+$kind: http-request
+name: create_subscription_with_recipes_limit_param // User
+url: "{{baseUrl}}/api/users/{{secondUserId}}/subscribe/?recipes_limit=2"
+method: POST
+queryParams:
+  recipes_limit: "2"
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0g3l}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      const responseSchema = {
+          "type": "object",
+          "properties": {
+              "id": {"type": "number"},
+              "username": {"type": "string"},
+              "first_name": {"type": "string"},
+              "last_name": {"type": "string"},
+              "email": {"type": "string"},
+              "is_subscribed": {"type": "boolean"},
+              "avatar": {"type": ["string", "null"]},
+              "recipes_count": {"type": "number"},
+              "recipes": {
+                  "type": "array",
+                  "items": {
+                      "type": "object",
+                      "properties": {
+                          "id": {"type": "number"},
+                          "name": {"type": "string"},
+                          "image": {"type": "string"},
+                          "cooking_time": {"type": "number"}
+                      },
+                      "required": ["id", "name", "image", "cooking_time"],
+                      "additionalProperties": false
+                  }
+              }
+          },
+          "required": [
+              "id", "username", "first_name", "last_name", "email",
+              "is_subscribed", "recipes", "recipes_count", "avatar"
+          ],
+          "additionalProperties": false
+      };
+
+      pm.test("Статус-код ответа должен быть 201", function () {
+          pm.expect(
+              pm.response.status,
+              "Запрос зарегистрированного пользователя на создание подписки должен вернуть ответ со статус-кодом 201"
+          ).to.be.eql("Created");
+      });
+      pm.test('Структура ответа должна соответствовать ожидаемой', function () {
+          pm.response.to.have.jsonSchema(responseSchema);
+      });
+      pm.test(
+          "Должна быть возможность изменить количество выводимых рецептов в данных пользователя через параметр `recipes_limit`",
+          function () {
+              const recipes_limit = Number(pm.request.url.query.get("recipes_limit"));
+              const responseData = pm.response.json();
+              pm.expect(
+                  responseData.recipes.length,
+                  "Убедитесь, что с помощью параметра запроса `recipes_limit` можно изменять количество отображаемых рецептов в данных пользователей, на которых оформлена подписка"    
+              ).to.be.lte(recipes_limit)
+          }
+      );
+    language: text/javascript
+order: 2000

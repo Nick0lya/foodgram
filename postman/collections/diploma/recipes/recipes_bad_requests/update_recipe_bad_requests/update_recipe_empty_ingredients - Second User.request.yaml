@@ -1,0 +1,33 @@
+$kind: http-request
+name: update_recipe_empty_ingredients // Second User
+url: "{{baseUrl}}/api/recipes/{{secondRecipeId}}/"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+      "ingredients": [],
+      "tags": [
+        {{secondTagId}}
+      ],
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAgMAAABieywaAAAACVBMVEUAAAD///9fX1/S0ecCAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAACklEQVQImWNoAAAAggCByxOyYQAAAABJRU5ErkJggg==",
+      "name": "Пустое поле ингредиентов",
+      "text": "Ингредиенты не указаны",
+      "cooking_time": 12
+    }
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0tzq}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 400", function () {
+          pm.expect(
+              pm.response.status,
+              "Запрос автора на обновление рецепта с пустым полем `ingredients` - должен вернуть ответ со статусом 400"
+          ).to.be.eql("Bad Request");
+      });
+    language: text/javascript
+order: 4000

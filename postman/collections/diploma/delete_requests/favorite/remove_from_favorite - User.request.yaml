@@ -1,0 +1,20 @@
+$kind: http-request
+name: remove_from_favorite // User
+url: "{{baseUrl}}/api/recipes/{{firstRecipeId}}/favorite/"
+method: DELETE
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0g3l}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 204", function () {
+          pm.expect(
+              pm.response.status,
+              "Запрос зарегистрированного пользователя на удаление ранее добавленного рецепта из избранного должен вернуть ответ со статус-кодом 204"
+          ).to.be.eql("No Content");
+      });
+    language: text/javascript
+order: 2000

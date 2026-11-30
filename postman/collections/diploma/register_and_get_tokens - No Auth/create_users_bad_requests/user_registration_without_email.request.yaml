@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{baseUrl}}/api/users/"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "username": "NoEmail",
+        "first_name": "No",
+        "last_name": "Email",
+        "password": {{password}}
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("Статус-код ответа должен быть 400", function () {
+          pm.expect(
+              pm.response.status,
+              "Убедитесь, что если в запросе на регистрацию нового пользователя не передан `email` - возвращается ответ со статус-кодом 400"
+          ).to.be.eql("Bad Request");
+      });
+    language: text/javascript
+order: 1000

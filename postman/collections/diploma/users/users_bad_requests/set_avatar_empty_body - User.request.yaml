@@ -1,0 +1,23 @@
+$kind: http-request
+name: set_avatar_empty_body // User
+url: "{{baseUrl}}/api/users/me/avatar/"
+method: PUT
+body:
+  type: json
+  content: "{}"
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0g3l}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 400", function () {
+          pm.expect(
+              pm.response.status,
+              "Если в запросе на добавление аватара отсутствует поле `avatar` - должен вернуться ответ со статусом 400"
+          ).to.be.eql("Bad Request");
+      });
+    language: text/javascript
+order: 6000

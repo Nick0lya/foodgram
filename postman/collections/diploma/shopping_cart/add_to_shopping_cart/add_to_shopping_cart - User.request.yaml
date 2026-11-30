@@ -1,0 +1,35 @@
+$kind: http-request
+name: add_to_shopping_cart // User
+url: "{{baseUrl}}/api/recipes/{{firstRecipeId}}/shopping_cart/"
+method: POST
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0g3l}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      const responseSchema = {
+          "type": "object",
+          "properties": {
+              "id": {"type": "number"},
+              "name": {"type": "string"},
+              "image": {"type": "string"},
+              "cooking_time": {"type": "number"}
+          },
+          "required": ["id", "name", "image", "cooking_time"],
+          "additionalProperties": false
+      };
+
+      pm.test("Статус-код ответа должен быть 201", function () {
+          pm.expect(
+              pm.response.status,
+              "Запрос зарегистрированного пользователя на добавление рецепта в корзину должен вернуть ответ со статус-кодом 201"
+          ).to.be.eql("Created");
+      });
+      pm.test('Структура ответа должна соответствовать ожидаемой', function () {
+          pm.response.to.have.jsonSchema(responseSchema);
+      });
+    language: text/javascript
+order: 1000

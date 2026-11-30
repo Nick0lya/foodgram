@@ -1,0 +1,17 @@
+$kind: http-request
+name: add_to_favorite // No Auth
+url: "{{baseUrl}}/api/recipes/{{firstRecipeId}}/favorite/"
+method: POST
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 401", function () {
+          pm.expect(
+              pm.response.status,
+              "Запрос неавторизованного пользователя на добавление рецепта в избранное должен вернуть ответ со статусом 401"
+          ).to.be.eql("Unauthorized");
+      });
+    language: text/javascript
+order: 1000

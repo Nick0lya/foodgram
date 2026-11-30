@@ -1,0 +1,38 @@
+$kind: http-request
+name: update_recipe_empty_image  // Second User
+url: "{{baseUrl}}/api/recipes/{{secondRecipeId}}/"
+method: PATCH
+body:
+  type: json
+  content: |-
+    {
+      "ingredients": [
+        {
+          "id": {{firstIndredientId}},
+          "amount": {{firstIngredientAmount}}
+        }
+      ],
+      "tags": [
+        {{firstTagId}}
+      ],
+      "image": "",
+      "name": "Рецепт без картинки",
+      "text": "Картина не приложена",
+      "cooking_time": 5
+    }
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0tzq}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 400", function () {
+          pm.expect(
+              pm.response.status,
+              "Если в запросе автора на обновление рецепта содержится пустое поле `image` - должен вернуться ответ со статусом 400"
+          ).to.be.eql("Bad Request");
+      });
+    language: text/javascript
+order: 12000

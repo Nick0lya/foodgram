@@ -1,0 +1,17 @@
+$kind: http-request
+name: create_subscription // No Auth
+url: "{{baseUrl}}/api/users/{{thirdUserId}}/subscribe/"
+method: POST
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 401", function () {
+          pm.expect(
+              pm.response.status,
+              "Запрос незарегистрированного пользователя на создание подписки должен вернуть ответ со статусом 401"
+          ).to.be.eql("Unauthorized");
+      });
+    language: text/javascript
+order: 1000

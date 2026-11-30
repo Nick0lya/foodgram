@@ -1,0 +1,40 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/token/login/"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "email": {{email}},
+        "password": {{password}}
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const responseData = pm.response.json();
+      const responseSchema = {
+          "type": "object",
+          "properties":{
+              "auth_token": {"type": "string"},
+          },
+          "required": ["auth_token"],
+          "additionalProperties": false
+      };
+
+      pm.test("Статус-код ответа должен быть 200", function () {
+          pm.expect(
+              pm.response.status,
+              "Убедитесь, что запроc на получение токена, содержащий корректные данные, возвращает ответ со статус-кодом 200"
+          ).to.be.eql("OK");
+      });
+      pm.test('Структура ответа соответствует ожидаемой', function () {
+          pm.response.to.have.jsonSchema(responseSchema);
+          const auth_token = _.get(responseData, "auth_token");
+          if (auth_token) {
+              pm.collectionVariables.set("userToken", auth_token);
+          }
+      });
+    language: text/javascript
+order: 4000

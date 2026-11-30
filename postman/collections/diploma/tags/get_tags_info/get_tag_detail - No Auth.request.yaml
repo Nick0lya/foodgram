@@ -1,0 +1,32 @@
+$kind: http-request
+name: get_tag_detail // No Auth
+url: "{{baseUrl}}/api/tags/{{firstTagId}}/"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const responseData = pm.response.json();
+      const responseSchema = {
+          "type": "object",
+          "properties": {
+              "id": {"type": "number"},
+              "name": {"type": "string"},
+              "slug": {"type": "string"},
+          },
+          "required": ["id", "name", "slug"],
+          "additionalProperties": false
+      };
+
+      pm.test("Статус-код ответа должен быть 200", function () {
+          pm.expect(
+              pm.response.status,
+              "Запрос незарегистрированного пользователя должен вернуть ответ со статус-кодом 200"
+          ).to.be.eql("OK");
+      });
+      pm.test('Структура ответа должна соответствовать ожидаемой', function () {
+          pm.response.to.have.jsonSchema(responseSchema);
+      });
+    language: text/javascript
+order: 3000

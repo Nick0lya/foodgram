@@ -1,0 +1,34 @@
+$kind: http-request
+name: create_recipe_empty_ingredients_fields // User
+url: "{{baseUrl}}/api/recipes/"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "ingredients": [],
+      "tags": [
+        {{firstTagId}},
+        {{secondTagId}}
+      ],
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAgMAAABieywaAAAACVBMVEUAAAD///9fX1/S0ecCAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAACklEQVQImWNoAAAAggCByxOyYQAAAABJRU5ErkJggg==",
+      "name": "Неправильный рецепт",
+      "text": "А ингредиенты я не скажу!",
+      "cooking_time": 15
+    }
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0g3l}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 400", function () {
+          pm.expect(
+              pm.response.status,
+              "Если запрос на создание рецепта содержит пустое поле `ingredients` - должен вернуться ответ со статусом 400"
+          ).to.be.eql("Bad Request");
+      });
+    language: text/javascript
+order: 2000

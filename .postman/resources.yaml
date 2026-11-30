@@ -1,0 +1,15 @@
+# Use this workspace to collaborate
+workspace:
+  id: 429d4e45-4211-4dfe-86ef-6f7ae440fcdb
+
+localResources:
+  collections:
+    - ../postman_collection/foodgram.postman_collection.json
+  specs:
+    - ../docs/openapi-schema.yml
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/diploma: 4508136d-4888-471c-b01d-016c36da24cd

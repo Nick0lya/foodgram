@@ -1,0 +1,47 @@
+$kind: http-request
+url: "{{baseUrl}}/api/users/"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "email": {{secondUserEmail}},
+        "username": {{secondUserUsername}},
+        "first_name": "Андрей",
+        "last_name": "Макаревский",
+        "password": {{password}}
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const responseData = pm.response.json();
+      const responseSchema = {
+          "type": "object",
+          "properties":{
+              "id": {"type": "number"},
+              "username": {"type": "string"},
+              "first_name": {"type": "string"},
+              "last_name": {"type": "string"},
+              "email": {"type": "string"}
+          },
+          "required": ["id", "username", "first_name", "last_name", "email"],
+          "additionalProperties": false
+      };
+
+      pm.test("Статус-код ответа должен быть 201", function () {
+          pm.expect(
+              pm.response.status,
+              "Убедитесь, что запроc на регистрацию нового пользователя, содержащий корректные данные, возвращает ответ со статус-кодом 201"
+          ).to.be.eql("Created");
+          const userId = _.get(responseData, "id");
+          if (userId) {
+              pm.collectionVariables.set("secondUserId", userId);
+          }
+      });
+      pm.test('Структура ответа должна соответствовать ожидаемой', function () {
+          pm.response.to.have.jsonSchema(responseSchema);
+      });
+    language: text/javascript
+order: 2000

@@ -1,0 +1,20 @@
+$kind: http-request
+name: delete_non_existing_subscription // Second User
+url: "{{baseUrl}}/api/users/{{thirdUserId}}/subscribe/"
+method: DELETE
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0tzq}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 400", function () {
+          pm.expect(
+              pm.response.status,
+              "При попытке пользователя удалить несуществующую подписку должен вернуться ответ со статусом 400"
+          ).to.be.eql("Bad Request");
+      });
+    language: text/javascript
+order: 2000

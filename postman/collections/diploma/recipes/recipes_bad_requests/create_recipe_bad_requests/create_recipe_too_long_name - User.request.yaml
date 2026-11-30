@@ -1,0 +1,38 @@
+$kind: http-request
+name: create_recipe_too_long_name // User
+url: "{{baseUrl}}/api/recipes/"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+      "ingredients": [
+        {
+          "id": {{firstIndredientId}},
+          "amount": {{firstIngredientAmount}}
+        }
+      ],
+      "tags": [
+        {{firstTagId}}
+      ],
+      "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABAgMAAABieywaAAAACVBMVEUAAAD///9fX1/S0ecCAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAACklEQVQImWNoAAAAggCByxOyYQAAAABJRU5ErkJggg==",
+      "name": "{{tooLongName}}",
+      "text": "Рецепт с очень длинным названием",
+      "cooking_time": 5
+    }
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0g3l}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 400", function () {
+          pm.expect(
+              pm.response.status,
+              "Если длина поля `name` превышает 256 символов - должен вернуться ответ со статусом 400"
+          ).to.be.eql("Bad Request");
+      });
+    language: text/javascript
+order: 14000

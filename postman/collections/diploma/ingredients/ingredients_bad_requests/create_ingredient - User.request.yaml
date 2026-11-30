@@ -1,0 +1,27 @@
+$kind: http-request
+name: create_ingredient // User
+url: "{{baseUrl}}/api/ingredients/"
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "name": "Капуста квашеная",
+        "measurement_unit": "кг"
+    }
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0g3l}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |
+      pm.test("Статус-код ответа должен быть 405", function () {
+          pm.expect(
+              pm.response.status,
+              "Запрос на создание ингредиента должен вернуть ответ со статус-кодом 405"
+          ).to.be.eql("Method Not Allowed");
+      });
+    language: text/javascript
+order: 2000

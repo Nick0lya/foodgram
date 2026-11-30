@@ -1,0 +1,20 @@
+$kind: http-request
+name: add_non_existing_recipe_to_favorite // User
+url: "{{baseUrl}}/api/recipes/9876/favorite/"
+method: POST
+auth:
+  type: apikey
+  credentials:
+    value: "{{auth_secret_0g3l}}"
+    key: Authorization
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Статус-код ответа должен быть 404", function () {
+          pm.expect(
+              pm.response.status,
+              "При попытке добавить несуществующий рецепт в избранное должен вернуться ответ со статусом 404"
+          ).to.be.eql("Not Found");
+      });
+    language: text/javascript
+order: 3000
