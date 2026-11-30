@@ -42,7 +42,8 @@ class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
         queryset = Ingredient.objects.all()
         name = self.request.query_params.get('name')
         if name:
-            queryset = queryset.filter(name__istartswith=name)
+            # queryset = queryset.filter(name__istartswith=name)
+            queryset = queryset.filter(name__startswith=name)
         return queryset
 
 

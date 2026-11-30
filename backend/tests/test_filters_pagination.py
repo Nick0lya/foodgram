@@ -99,16 +99,32 @@ class TestOtherFilters:
 #         assert response.data == []
 
 class TestIngredientSearch:
-    def test_prefix_search_case_insensitive(self, anon_client, db):
-        """Регистронезависимость проверяем на ASCII: SQLite LIKE работает только с ASCII."""
+    # def test_prefix_search_case_insensitive(self, anon_client, db):
+    #     """Регистронезависимость проверяем на ASCII: SQLite LIKE работает только с ASCII."""
+    #     Ingredient.objects.create(name='Milk', measurement_unit='ml')
+    #     Ingredient.objects.create(name='Milk condensed', measurement_unit='g')
+    #     Ingredient.objects.create(name='Potato', measurement_unit='g')
+
+    #     response = anon_client.get('/api/ingredients/', {'name': 'mil'})
+    #     assert response.status_code == 200
+    #     assert {item['name'] for item in response.data} == {
+    #         'Milk', 'Milk condensed'}
+
+    def test_prefix_search(self, anon_client, db):
         Ingredient.objects.create(name='Milk', measurement_unit='ml')
         Ingredient.objects.create(name='Milk condensed', measurement_unit='g')
         Ingredient.objects.create(name='Potato', measurement_unit='g')
 
-        response = anon_client.get('/api/ingredients/', {'name': 'mil'})
+        response = anon_client.get('/api/ingredients/', {'name': 'Mil'})
         assert response.status_code == 200
         assert {item['name'] for item in response.data} == {
             'Milk', 'Milk condensed'}
+
+    def test_search_is_case_sensitive(self, anon_client, db):
+        """Контракт коллекции: регистр учитывается."""
+        Ingredient.objects.create(name='Молоко', measurement_unit='мл')
+        response = anon_client.get('/api/ingredients/', {'name': 'молоко'})
+        assert response.data == []
 
     def test_prefix_search_cyrillic(self, anon_client, db):
         """Кириллица: проверяем сам факт поиска по префиксу."""

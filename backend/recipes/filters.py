@@ -57,14 +57,24 @@ class RecipeFilter(filters.FilterSet):
 
 
 class IngredientFilter(filters.FilterSet):
-    """Фильтр для ингредиентов."""
+    """Фильтр для ингредиентов: поиск с начала названия (с учетом регистра)."""
 
     name = filters.CharFilter(
         field_name='name',
-        lookup_expr='istartswith',
+        # lookup_expr='istartswith',
+        lookup_expr='startswith',
         label='Поиск по названию ингредиента (с начала строки)'
     )
 
     class Meta:
         model = Ingredient
         fields = ('name',)
+
+    # name = django_filters.CharFilter(
+    #     field_name='name',
+    #     lookup_expr='startswith',
+    # )
+
+    # class Meta:
+    #     model = Ingredient
+    #     fields = ('name',)
