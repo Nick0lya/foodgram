@@ -1,7 +1,0 @@
-$kind: collection
-name: register_and_get_tokens // No Auth
-auth:
-  - id: ""
-    type: noauth
-    name: No Auth
-order: 1000
