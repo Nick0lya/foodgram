@@ -1,20 +1,23 @@
 name: Foodgram CI/CD
 
 on:
-  push:
-    branches: [main]
+  push: # Запускается при пуше в ЛЮБУЮ ветку
   workflow_dispatch:
 
 jobs:
   tests:
-    name: pytest
+    name: Run pytest on Python ${{ matrix.python-version }}
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.11', '3.12']
+      fail-fast: false # Чтобы увидеть ошибки во всех версиях, даже если одна упала
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: ${{ matrix.python-version }}
           cache: pip
           cache-dependency-path: backend/requirements-dev.txt
 
@@ -34,6 +37,7 @@ jobs:
     name: Build & push images
     needs: tests
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' # Ограничение: только ветка main
     strategy:
       matrix:
         component: [backend, frontend]
@@ -61,6 +65,7 @@ jobs:
     name: Deploy to server
     needs: build_and_push
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' # Ограничение: только ветка main
     steps:
       - uses: actions/checkout@v4
 
@@ -70,7 +75,6 @@ jobs:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USER }}
           key: ${{ secrets.SSH_KEY }}
-          passphrase: ${{ secrets.SSH_PASSPHRASE }}
           source: "infra/docker-compose.production.yml,infra/nginx.conf"
           target: "~/foodgram"
           strip_components: 1
@@ -81,7 +85,6 @@ jobs:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USER }}
           key: ${{ secrets.SSH_KEY }}
-          passphrase: ${{ secrets.SSH_PASSPHRASE }}
           source: "data/*"
           target: "~/foodgram/data"
           strip_components: 1
@@ -92,7 +95,6 @@ jobs:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USER }}
           key: ${{ secrets.SSH_KEY }}
-          passphrase: ${{ secrets.SSH_PASSPHRASE }}
           source: "docs/*"
           target: "~/foodgram/docs"
           strip_components: 1
@@ -103,23 +105,21 @@ jobs:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USER }}
           key: ${{ secrets.SSH_KEY }}
-          passphrase: ${{ secrets.SSH_PASSPHRASE }}
           script: |
             set -e
             cd ~/foodgram
-            docker compose -f docker-compose.production.yml pull
-            docker compose -f docker-compose.production.yml up -d --remove-orphans
-            docker compose -f docker-compose.production.yml exec -T backend \
+            docker compose -p foodgram -f docker-compose.production.yml pull
+            docker compose -p foodgram -f docker-compose.production.yml up -d --remove-orphans
+            docker compose -p foodgram -f docker-compose.production.yml exec -T backend \
               python manage.py migrate --noinput
-            docker compose -f docker-compose.production.yml exec -T backend \
+            docker compose -p foodgram -f docker-compose.production.yml exec -T backend \
               python manage.py collectstatic --noinput
-            docker image prune -f
 
   send_message:
     name: Telegram notification
     needs: deploy
     runs-on: ubuntu-latest
-    if: always()
+    if: always() && github.ref == 'refs/heads/main' # Ограничение: только ветка main
     steps:
       - uses: appleboy/telegram-action@master
         with:
