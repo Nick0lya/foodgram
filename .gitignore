@@ -5,10 +5,10 @@ tokens.txt
 *_orig.*
 *_v??.*
 *_v??/
+_gsdata_/
 
 # Postman
-postman_collection/.postman/
-postman_collection/postman/
+postman/
 
 
 # Django
