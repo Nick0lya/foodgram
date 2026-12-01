@@ -4,7 +4,7 @@ import { LinkComponent, Orders } from "../index.js";
 import { AuthContext, UserContext } from "../../contexts";
 import { UserMenu } from "../../configs/navigation";
 import Icons from "../icons";
-import DefaultImage from "../../images/userpic-icon.jpg";
+import DefaultImage from "../../images/anon_600x720.jpeg";
 import { AvatarPopup } from "../avatar-popup";
 import api from "../../api";
 

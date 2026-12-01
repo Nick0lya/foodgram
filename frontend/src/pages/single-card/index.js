@@ -15,7 +15,7 @@ import Description from "./description";
 import cn from "classnames";
 import { useRouteMatch, useParams, useHistory } from "react-router-dom";
 import MetaTags from "react-meta-tags";
-import DefaultImage from "../../images/userpic-icon.jpg";
+import DefaultImage from "../../images/anon_600x720.jpeg";
 import { useRecipe } from "../../utils/index.js";
 import api from "../../api";
 import { Notification } from "../../components/notification";
