@@ -294,8 +294,8 @@ function App() {
             </Route>
 
             <Route exact path="/about">
-              {/* <About /> */}
-              <About component={About} />
+              <About />
+              {/* <About component={About} /> */}
             </Route>
 
             <Route exact path="/reset-password">
@@ -303,8 +303,8 @@ function App() {
             </Route>
 
             <Route exact path="/technologies">
-              {/* <Technologies /> */}
-              <Technologies component={Technologies}/>
+              <Technologies />
+              {/* <Technologies component={Technologies}/> */}
             </Route>
 
             <Route exact path="/recipes">

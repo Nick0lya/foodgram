@@ -1,7 +1,3 @@
-Находясь в папке infra, выполните команду docker-compose up. При выполнении этой команды контейнер frontend, описанный в docker-compose.yml, подготовит файлы, необходимые для работы фронтенд-приложения, а затем прекратит свою работу.
-
-По адресу http://localhost изучите фронтенд веб-приложения, а по адресу http://localhost/api/docs/ — спецификацию API.
-
 # Foodgram — сервис рецептов 🍲
 
 **Foodgram** — веб-приложение для публикации и хранения рецептов. Пользователи могут создавать рецепты, добавлять их в избранное и список покупок, подписываться на других авторов и скачивать сводный список ингредиентов.
@@ -68,8 +64,6 @@ foodgram/
 ├── scripts/ # вспомогательные скрипты (smoke-test)
 └── .github/workflows/ # CI/CD
 
-
-
 ---
 
 ## Локальный запуск
@@ -90,6 +84,9 @@ foodgram/
     cd infra
     docker compose up -d
 
+***При выполнении этой команды контейнер frontend, описанный в docker-compose.yml, подготовит файлы, необходимые для работы фронтенд-приложения, а затем прекратит свою работу.***
+
+
 ### 4. Инициализация БД
     '''Bash
     docker compose exec backend python manage.py migrate
@@ -97,8 +94,10 @@ foodgram/
     docker compose exec backend python manage.py load_tags
     docker compose exec backend python manage.py createsuperuser
 
-    Сайт откроется на http://localhost, админка — на http://localhost/admin/
+    Сайт откроется на http://localhost, админка — на http://localhost/admin/,
+    спецификацию API — на http://localhost/api/docs/.
 
+---
 
 ## Деплой на сервер
 Проект развёрнут на VPS через GitHub Actions. Схема:
