@@ -13,7 +13,7 @@ class Command(BaseCommand):
         parser.add_argument(
             '--file',
             type=str,
-            default='../data/tags_pop.json',
+            default='data/tags_pop.json',
             help='Путь к JSON-файлу относительно корня проекта'
         )
         parser.add_argument(
