@@ -38,14 +38,23 @@ class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = (DjangoFilterBackend,)
     filterset_class = IngredientFilter
 
+    # def get_queryset(self):
+    #     queryset = Ingredient.objects.all()
+    #     name = self.request.query_params.get('name')
+    #     if name:
+    #         # queryset = queryset.filter(name__istartswith=name)
+    #         queryset = queryset.filter(name__startswith=name)
+    #     return queryset
+    
     def get_queryset(self):
         queryset = Ingredient.objects.all()
-        name = self.request.query_params.get('name')
-        if name:
-            # queryset = queryset.filter(name__istartswith=name)
-            queryset = queryset.filter(name__startswith=name)
+        # Проверяем и 'name', и 'search' для совместимости с фронтендом
+        query = (self.request.query_params.get('name')
+                 or self.request.query_params.get('search'))
+        if query:
+            # istartswith = нечувствительный к регистру поиск по началу строки
+            queryset = queryset.filter(name__istartswith=query)
         return queryset
-
 
 class RecipeViewSet(viewsets.ModelViewSet):
     """ViewSet для рецептов."""
