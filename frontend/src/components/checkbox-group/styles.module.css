@@ -1,17 +1,45 @@
 .checkboxGroup {
   display: flex;
-  align-items: center;
-  margin-bottom: 40px;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .label {
-  min-width: 170px;
-  margin-right: 30px;
-  text-align: left;
   font-weight: 600;
+  font-size: 16px;
+  color: #333;
 }
 
 .checkboxGroupItems {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
 }
 
+.noValues {
+  color: #999;
+  font-style: italic;
+}
+
+.showMoreButton {
+  margin-top: 8px;
+  padding: 8px 16px;
+  background: #4a61dd;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.2s;
+  align-self: flex-start;
+}
+
+.showMoreButton:hover {
+  background: #3a51cd;
+}
+
+.showMoreButton:active {
+  background: #2a41bd;
+}

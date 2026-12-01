@@ -8,11 +8,12 @@ class Tag(models.Model):
 
     name = models.CharField('Тег', max_length=200, unique=True)
     slug = models.SlugField('Слаг тега', max_length=200, unique=True)
+    popularity = models.PositiveIntegerField(default=0, db_index=True)
 
     class Meta:
         verbose_name = 'Тег'
         verbose_name_plural = 'Теги'
-        ordering = ('name',)
+        ordering = ['-popularity', 'name',]
 
     def __str__(self):
         return self.name[:20]
