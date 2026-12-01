@@ -3,7 +3,7 @@ import styles from './styles.module.css'
 import { Button } from '../index'
 import cn from 'classnames'
 import Icons from '../icons'
-import DefaultImage from "../../images/anon_600x720.jpeg"
+import DefaultImage from "../../images/anon_600x720.jpg"
 
 const FileInput = ({
   label,

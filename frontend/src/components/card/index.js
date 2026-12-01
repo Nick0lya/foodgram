@@ -4,7 +4,7 @@ import { LinkComponent, Icons, Button, TagsContainer, Popup } from "../index";
 import { AuthContext } from "../../contexts";
 import { useContext, useState } from "react";
 import cn from "classnames";
-import DefaultImage from "../../images/anon_600x720.jpeg";
+import DefaultImage from "../../images/anon_600x720.jpg";
 
 const Card = ({
   name = "Без названия",

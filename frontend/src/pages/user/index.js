@@ -17,7 +17,7 @@ import api from "../../api";
 import { useParams, useHistory } from "react-router-dom";
 import { AuthContext, UserContext } from "../../contexts";
 import MetaTags from "react-meta-tags";
-import DefaultImage from "../../images/anon_600x720.jpeg";
+import DefaultImage from "../../images/anon_600x720.jpg";
 
 const UserPage = ({ updateOrders }) => {
   const {
