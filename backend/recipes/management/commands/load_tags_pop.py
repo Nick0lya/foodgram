@@ -7,7 +7,7 @@ from recipes.models import Tag
 
 class Command(BaseCommand):
     """Команда для загрузки тегов из JSON-файла."""
-    help = 'Загрузка тегов из JSON (../data/tags_pop.json)'
+    help = 'Загрузка тегов из JSON (data/tags_pop.json)'
 
     def add_arguments(self, parser):
         parser.add_argument(
