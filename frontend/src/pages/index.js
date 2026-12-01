@@ -33,6 +33,3 @@ export {
   UpdateAvatar,
   NotFound,
 };
-
-export { default as About } from './about';
-export { default as Technologies } from './technologies';
