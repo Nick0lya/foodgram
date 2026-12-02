@@ -4,7 +4,7 @@
 
 Проект выполнен в рамках курса **Python-разработчик** от Яндекс Практикума.
 
-🌐 **Демо:** <https://foodgram-nick.duckdns.org>
+**Демо:** <https://foodgram-nick.duckdns.org>
 
 ---
 

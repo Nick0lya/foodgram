@@ -16,9 +16,10 @@ load_dotenv(BASE_DIR / '.env')
 
 # --- Базовые настройки -----------------------------------------------------
 
-SECRET_KEY = os.getenv('SECRET_KEY',
-    default='Kuda_idem_my_s_pyatachkom?_Bolshoy-bolshoy_SECRET!'
+SECRET_KEY = os.getenv(
+    'SECRET_KEY', default='Kuda_idem_my_s_pyatachkom?_Bolshoy-bolshoy_SECRET!'
 )
+
 # if not SECRET_KEY:
 #     raise RuntimeError('Переменная окружения SECRET_KEY не задана')
 
@@ -33,7 +34,7 @@ DEBUG = os.getenv('DEBUG', default='False') == 'True'
 # ]
 
 ALLOWED_HOSTS = (os.getenv('ALLOWED_HOSTS',
-                           default='localhost,127.0.0.1').split(','))
+                           default='localhost,127.0.0.1').strip().split(','))
 
 USE_X_FORWARDED_HOST = True
 
@@ -56,7 +57,7 @@ INSTALLED_APPS = [
     'djoser',
     'django_filters',
     # Локальные приложения
-    # 'users.apps.UsersConfig',
+    'users.apps.UsersConfig',
     'recipes.apps.RecipesConfig',
 ]
 
@@ -218,8 +219,9 @@ if not DEBUG:
 # ]
 
 CSRF_TRUSTED_ORIGINS = os.getenv(
-        'CSRF_TRUSTED_ORIGINS',
-        default='http://localhost,http://127.0.0.1').split(',')
+    'CSRF_TRUSTED_ORIGINS',
+    default='http://localhost,http://127.0.0.1'
+).strip().split(',')
 
 CSRF_TRUSTED_ORIGINS += [
     f'https://{host}' for host in ALLOWED_HOSTS
