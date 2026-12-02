@@ -73,7 +73,7 @@ foodgram/
 ├── docs/ # API-документация (Redoc)
 ├── postman_collection/ # коллекция Postman (222 теста)
 └── scripts/ # вспомогательные скрипты (smoke-test)
-
+```
 
 ---
 
