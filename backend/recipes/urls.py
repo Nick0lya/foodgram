@@ -1,10 +1,23 @@
-from django.urls import path, include
+"""Маршруты API приложения recipes.
+
+Регистрирует ViewSet'ы для тегов, ингредиентов и рецептов
+с использованием DefaultRouter.
+"""
+
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from .views import TagViewSet, IngredientViewSet, RecipeViewSet
+
+from .views import (
+    IngredientViewSet,
+    RecipeViewSet,
+    TagViewSet,
+)
 
 router = DefaultRouter()
 router.register('tags', TagViewSet, basename='tags')
-router.register('ingredients', IngredientViewSet, basename='ingredients')
+router.register(
+    'ingredients', IngredientViewSet, basename='ingredients'
+)
 router.register('recipes', RecipeViewSet, basename='recipes')
 
 urlpatterns = [

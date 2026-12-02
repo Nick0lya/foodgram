@@ -45,24 +45,35 @@
 ---
 
 ## Структура проекта
+```
 foodgram/
+│
+├── .github/workflows/ # CI/CD
+│
 ├── backend/ # Django-приложение
 │ ├── foodgram_project/ # настройки проекта
-│ ├── users/ # приложение пользователей
 │ ├── recipes/ # приложение рецептов
-│ ├── tests/ # pytest-тесты (167 тестов)
-│ └── Dockerfile
+│ ├── tests/ # pytest-тесты (168 тестов)
+│ ├── users/ # приложение пользователей
+│ ├── Dockerfile
+│ ├── manage.py
+│ └── requirements.txt
+│
 ├── frontend/ # React-приложение
+│ ├── public
+│ ├── src
 │ └── Dockerfile
+│
 ├── infra/ # конфигурация для сервера
 │ ├── docker-compose.production.yml
 │ ├── nginx.conf
 │ └── .env.example
+│
 ├── data/ # справочники (ингредиенты, теги)
 ├── docs/ # API-документация (Redoc)
 ├── postman_collection/ # коллекция Postman (222 теста)
-├── scripts/ # вспомогательные скрипты (smoke-test)
-└── .github/workflows/ # CI/CD
+└── scripts/ # вспомогательные скрипты (smoke-test)
+
 
 ---
 

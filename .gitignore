@@ -9,6 +9,7 @@ _gsdata_/
 
 # Postman
 postman/
+.postman/
 
 
 # Django

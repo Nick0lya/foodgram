@@ -1,28 +1,39 @@
-from rest_framework import viewsets, status
-from rest_framework.decorators import action
-from rest_framework.permissions import (IsAuthenticated, AllowAny,
-                                        IsAuthenticatedOrReadOnly)
-from rest_framework.response import Response
-from django.shortcuts import get_object_or_404
-from django.http import HttpResponse
-from django_filters.rest_framework import DjangoFilterBackend
+"""View-классы API приложения recipes.
 
-from .filters import RecipeFilter, IngredientFilter
-from .models import Tag, Ingredient, Recipe, Favorite, ShoppingList
-from .serializers import (
-    TagSerializer,
-    IngredientSerializer,
-    RecipeSerializer,
-    RecipeCreateUpdateSerializer,
-    ShortRecipeSerializer,
+Содержит ViewSet'ы для тегов, ингредиентов и рецептов,
+а также кастомные actions для избранного, списка покупок
+и коротких ссылок.
+"""
+
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import status, viewsets
+from rest_framework.decorators import action
+from rest_framework.permissions import (
+    AllowAny,
+    IsAuthenticated,
+    IsAuthenticatedOrReadOnly,
 )
-from .permissions import IsAuthorOrAdminOrReadOnly
+from rest_framework.response import Response
+
+from .filters import IngredientFilter, RecipeFilter
+from .models import Favorite, Ingredient, Recipe, ShoppingList, Tag
 from .pagination import CustomPagination
+from .permissions import IsAuthorOrAdminOrReadOnly
+from .serializers import (
+    IngredientSerializer,
+    RecipeCreateUpdateSerializer,
+    RecipeSerializer,
+    ShortRecipeSerializer,
+    TagSerializer,
+)
 from .utils import get_short_link
 
 
 class TagViewSet(viewsets.ReadOnlyModelViewSet):
     """ViewSet для тегов."""
+
     queryset = Tag.objects.all()
     serializer_class = TagSerializer
     permission_classes = (AllowAny,)
@@ -31,6 +42,7 @@ class TagViewSet(viewsets.ReadOnlyModelViewSet):
 
 class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
     """ViewSet для ингредиентов с поиском по названию."""
+
     queryset = Ingredient.objects.all()
     serializer_class = IngredientSerializer
     permission_classes = (AllowAny,)
@@ -38,38 +50,42 @@ class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = (DjangoFilterBackend,)
     filterset_class = IngredientFilter
 
-    # def get_queryset(self):
-    #     queryset = Ingredient.objects.all()
-    #     name = self.request.query_params.get('name')
-    #     if name:
-    #         # queryset = queryset.filter(name__istartswith=name)
-    #         queryset = queryset.filter(name__startswith=name)
-    #     return queryset
-    
     def get_queryset(self):
+        """Фильтрация ингредиентов по началу названия."""
         queryset = Ingredient.objects.all()
-        # Проверяем и 'name', и 'search' для совместимости с фронтендом
-        query = (self.request.query_params.get('name')
-                 or self.request.query_params.get('search'))
+        query = (
+            self.request.query_params.get('name')
+            or self.request.query_params.get('search')
+        )
         if query:
-            # istartswith = нечувствительный к регистру поиск по началу строки
+            # istartswith — нечувствительный к регистру поиск
             queryset = queryset.filter(name__istartswith=query)
         return queryset
 
+
 class RecipeViewSet(viewsets.ModelViewSet):
-    """ViewSet для рецептов."""
+    """ViewSet для рецептов.
+
+    Поддерживает CRUD, фильтрацию, избранное, список покупок
+    и получение короткой ссылки.
+    """
+
     queryset = Recipe.objects.all()
-    permission_classes = (IsAuthenticatedOrReadOnly, IsAuthorOrAdminOrReadOnly)
+    permission_classes = (
+        IsAuthenticatedOrReadOnly,
+        IsAuthorOrAdminOrReadOnly,
+    )
     filter_backends = (DjangoFilterBackend,)
-    # filterset_fields = ('tags__slug', 'author')
     filterset_class = RecipeFilter
     pagination_class = CustomPagination
 
     # --- Базовые переопределения ---
+
     def get_queryset(self):
         """Оптимизация запросов и удаление дубликатов."""
         queryset = super().get_queryset()
-        # distinct() для избежания дубликатов при фильтрации по ManyToMany
+        # distinct() для избежания дубликатов при фильтрации
+        # по ManyToMany
         return queryset.distinct()
 
     def get_serializer_class(self):
@@ -83,28 +99,34 @@ class RecipeViewSet(viewsets.ModelViewSet):
         serializer.save(author=self.request.user)
 
     # --- Вспомогательные методы ---
+
     def _return_full_recipe(self, recipe, status_code):
-        """Возвращает полный объект рецепта."""
+        """Возвращает полный объект рецепта через RecipeSerializer."""
         full_serializer = RecipeSerializer(
             recipe,
-            context={'request': self.request}
+            context={'request': self.request},
         )
         return Response(full_serializer.data, status=status_code)
 
     def _check_author_or_admin(self, recipe, request):
-        """
-        Проверка, является ли текущий пользователь автором рецепта или админом.
-        Возвращает Response с ошибкой 403, если нет прав.
+        """Проверка прав на изменение рецепта.
+
+        Возвращает Response с ошибкой 403, если пользователь
+        не является автором или администратором.
         Возвращает None, если права есть.
         """
-        if recipe.author != request.user and not request.user.is_staff:
+        if (
+            recipe.author != request.user
+            and not request.user.is_staff
+        ):
             return Response(
                 {'errors': 'Вы не являетесь автором этого рецепта'},
-                status=status.HTTP_403_FORBIDDEN
+                status=status.HTTP_403_FORBIDDEN,
             )
         return None
 
-    # --- CRUD --------------------------------
+    # --- CRUD ---
+
     def create(self, request, *args, **kwargs):
         """Создание рецепта с возвратом полного объекта."""
         serializer = self.get_serializer(data=request.data)
@@ -112,26 +134,26 @@ class RecipeViewSet(viewsets.ModelViewSet):
         self.perform_create(serializer)
         return self._return_full_recipe(
             serializer.instance,
-            status.HTTP_201_CREATED
+            status.HTTP_201_CREATED,
         )
 
     def update(self, request, *args, **kwargs):
         """Полное обновление рецепта с проверкой прав."""
         partial = kwargs.pop('partial', False)
         instance = self.get_object()
-        
         error_response = self._check_author_or_admin(instance, request)
         if error_response:
             return error_response
-        
         serializer = self.get_serializer(
             instance,
             data=request.data,
-            partial=partial
+            partial=partial,
         )
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
-        return self._return_full_recipe(instance, status.HTTP_200_OK)
+        return self._return_full_recipe(
+            instance, status.HTTP_200_OK
+        )
 
     def partial_update(self, request, *args, **kwargs):
         """Частичное обновление рецепта с проверкой прав."""
@@ -141,20 +163,19 @@ class RecipeViewSet(viewsets.ModelViewSet):
     def destroy(self, request, *args, **kwargs):
         """Удаление рецепта с проверкой прав."""
         instance = self.get_object()
-
         error_response = self._check_author_or_admin(instance, request)
         if error_response:
             return error_response
-
         self.perform_destroy(instance)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     # --- Кастомные actions ---
+
     @action(
         detail=True,
         methods=('GET',),
         permission_classes=(AllowAny,),
-        url_path='get-link'
+        url_path='get-link',
     )
     def get_link(self, request, pk=None):
         """Получение короткой ссылки на рецепт."""
@@ -162,113 +183,121 @@ class RecipeViewSet(viewsets.ModelViewSet):
         short_link = get_short_link(recipe.id, request)
         return Response(
             {'short-link': short_link},
-            status=status.HTTP_200_OK
+            status=status.HTTP_200_OK,
         )
 
-    @action(  # --- Избранное ---
+    @action(
         detail=True,
         methods=('POST', 'DELETE'),
-        permission_classes=(IsAuthenticated,)
+        permission_classes=(IsAuthenticated,),
+        url_path='favorite',
     )
     def favorite(self, request, pk=None):
         """Добавление/удаление рецепта из избранного."""
         recipe = get_object_or_404(Recipe, pk=pk)
-
         if request.method == 'POST':
-            obj, created = Favorite.objects.get_or_create(
+            _, created = Favorite.objects.get_or_create(
                 user=request.user,
-                recipe=recipe
+                recipe=recipe,
             )
             if not created:
                 return Response(
                     {'errors': 'Рецепт уже добавлен в избранное'},
-                    status=status.HTTP_400_BAD_REQUEST
+                    status=status.HTTP_400_BAD_REQUEST,
                 )
             serializer = ShortRecipeSerializer(
-                recipe, context={'request': request})
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+                recipe, context={'request': request}
+            )
+            return Response(
+                serializer.data, status=status.HTTP_201_CREATED
+            )
+        # DELETE
+        favorite = Favorite.objects.filter(
+            user=request.user,
+            recipe=recipe,
+        ).first()
+        if not favorite:
+            return Response(
+                {'errors': 'Рецепт не в избранном'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        favorite.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
-        elif request.method == 'DELETE':
-            favorite = Favorite.objects.filter(
-                user=request.user,
-                recipe=recipe
-            ).first()
-
-            if not favorite:
-                return Response(
-                    {'errors': 'Рецепт не в избранном'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            favorite.delete()
-            return Response(status=status.HTTP_204_NO_CONTENT)
-
-    @action(  # --- Список покупок ---
+    @action(
         detail=True,
         methods=('POST', 'DELETE'),
-        permission_classes=(IsAuthenticated,)
+        permission_classes=(IsAuthenticated,),
+        url_path='shopping_cart',
     )
     def shopping_cart(self, request, pk=None):
         """Добавление/удаление рецепта из списка покупок."""
         recipe = get_object_or_404(Recipe, pk=pk)
-
         if request.method == 'POST':
-            obj, created = ShoppingList.objects.get_or_create(
+            _, created = ShoppingList.objects.get_or_create(
                 user=request.user,
-                recipe=recipe
+                recipe=recipe,
             )
             if not created:
                 return Response(
-                    {'errors': 'Рецепт уже добавлен в список покупок'},
-                    status=status.HTTP_400_BAD_REQUEST
+                    {
+                        'errors': (
+                            'Рецепт уже добавлен в список покупок'
+                        )
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
                 )
             serializer = ShortRecipeSerializer(
-                recipe, context={'request': request})
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
+                recipe, context={'request': request}
+            )
+            return Response(
+                serializer.data, status=status.HTTP_201_CREATED
+            )
+        # DELETE
+        shopping_item = ShoppingList.objects.filter(
+            user=request.user,
+            recipe=recipe,
+        ).first()
+        if not shopping_item:
+            return Response(
+                {'errors': 'Рецепт не в списке покупок'},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        shopping_item.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
-        elif request.method == 'DELETE':
-            shopping_item = ShoppingList.objects.filter(
-                user=request.user,
-                recipe=recipe
-            ).first()
-
-            if not shopping_item:
-                return Response(
-                    {'errors': 'Рецепт не в списке покупок'},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            shopping_item.delete()
-            return Response(status=status.HTTP_204_NO_CONTENT)
-
-    @action(  # --- Выгрузка список покупок в файл ---
+    @action(
         detail=False,
         methods=('GET',),
-        permission_classes=(IsAuthenticated,)
+        permission_classes=(IsAuthenticated,),
+        url_path='download_shopping_cart',
     )
     def download_shopping_cart(self, request):
         """Скачивание списка покупок в виде текстового файла."""
         shopping_items = ShoppingList.objects.filter(
-            user=request.user
+            user=request.user,
         ).select_related('recipe')
-
         ingredients_dict = {}
         for item in shopping_items:
-            recipe_ingredients = item.recipe.recipe_ingredients.select_related(
-                'ingredient'
+            recipe_ingredients = (
+                item.recipe.recipe_ingredients
+                .select_related('ingredient')
             )
             for recipe_ingredient in recipe_ingredients:
                 ingredient = recipe_ingredient.ingredient
                 key = (ingredient.name, ingredient.measurement_unit)
                 ingredients_dict[key] = (
-                    ingredients_dict.get(key, 0) + recipe_ingredient.amount
+                    ingredients_dict.get(key, 0)
+                    + recipe_ingredient.amount
                 )
-
-        response = HttpResponse(content_type='text/plain; charset=utf-8')
-        response['Content-Disposition'] = 'attachment; filename="shopping_list.txt"'
+        response = HttpResponse(
+            content_type='text/plain; charset=utf-8'
+        )
+        response['Content-Disposition'] = (
+            'attachment; filename="shopping_list.txt"'
+        )
         response.write('Список покупок:\n')
         response.write('-' * 40 + '\n')
         for (name, unit), amount in sorted(ingredients_dict.items()):
             response.write(f'{name} ({unit}) — {amount}\n')
-
         return response

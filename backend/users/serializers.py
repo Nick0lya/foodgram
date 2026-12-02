@@ -1,8 +1,15 @@
-from .fields import Base64ImageField
+"""Сериализаторы для моделей приложения users.
+
+Содержит сериализаторы для регистрации, получения данных пользователя,
+подписок и загрузки аватара.
+"""
+
 from djoser.serializers import UserCreateSerializer, UserSerializer
 from rest_framework import serializers
 
-from recipes.models import Follow
+from .models import Follow
+
+from .fields import Base64ImageField
 from .models import User
 
 
@@ -40,11 +47,13 @@ class CustomUserSerializer(UserSerializer):
         )
 
     def get_is_subscribed(self, obj):
-        """Проверка подписки текущего пользователя на данного автора."""
+        """Проверяет подписку текущего пользователя на данного автора."""
         request = self.context.get('request')
         if not request or request.user.is_anonymous:
             return False
-        return Follow.objects.filter(user=request.user, author=obj).exists()
+        return Follow.objects.filter(
+            user=request.user, author=obj
+        ).exists()
 
 
 class SubscribeSerializer(serializers.ModelSerializer):
@@ -69,36 +78,31 @@ class SubscribeSerializer(serializers.ModelSerializer):
         )
 
     def get_is_subscribed(self, obj):
-        """В списке подписок всегда True."""
+        """В списке подписок всегда возвращает True."""
         return True
 
     def get_recipes(self, obj):
-        """Получение рецептов автора с учётом параметра recipes_limit."""
-        # Локальный импорт для обхода циклических зависимостей
+        """Получает рецепты автора с учётом параметра recipes_limit."""
         from recipes.serializers import ShortRecipeSerializer
 
         request = self.context.get('request')
         recipes_limit = None
-
         if request:
             recipes_limit = request.query_params.get('recipes_limit')
-
         queryset = obj.recipes.all()
-
         if recipes_limit:
             try:
                 queryset = queryset[:int(recipes_limit)]
             except ValueError:
                 pass
-
         return ShortRecipeSerializer(queryset, many=True).data
 
     def get_recipes_count(self, obj):
-        """Количество рецептов автора."""
+        """Возвращает количество рецептов автора."""
         return obj.recipes.count()
 
 
 class AvatarSerializer(serializers.Serializer):
     """Сериализатор для установки аватара."""
-    
+
     avatar = Base64ImageField(required=True)

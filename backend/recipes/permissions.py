@@ -1,13 +1,17 @@
+"""Разрешения (permissions) для API приложения recipes."""
+
 from rest_framework import permissions
 
 
 class IsAuthorOrAdminOrReadOnly(permissions.BasePermission):
-    """Разрешение: автор, администратор или только чтение."""
+    """Разрешение: автор объекта, администратор или только чтение.
 
-    def has_object_permission(self, request, view, user):
-        # Разрешить чтение всем
+    Безопасные методы (GET, HEAD, OPTIONS) разрешены всем.
+    Изменение объекта разрешено только его автору или администратору.
+    """
+
+    def has_object_permission(self, request, view, recipe):
+        """Проверяет права доступа к конкретному объекту."""
         if request.method in permissions.SAFE_METHODS:
             return True
-
-        # Разрешить изменение только автору или администратору
-        return (user.author == request.user or request.user.is_staff)
+        return recipe.author == request.user or request.user.is_staff

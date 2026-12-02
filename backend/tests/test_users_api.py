@@ -1,7 +1,7 @@
 """Список пользователей, профиль, аватар."""
 import pytest
 
-from recipes.models import Follow
+from users.models import Follow
 
 from .conftest import IMAGE_DATA_URI, PAGINATION_FIELDS, USER_FIELDS
 

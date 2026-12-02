@@ -1,3 +1,9 @@
+"""Маршруты API приложения users.
+
+Регистрирует роутер для пользователей и подключает URL'ы
+djoser для работы с токенами аутентификации.
+"""
+
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 

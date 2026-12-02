@@ -1,10 +1,7 @@
-"""
-ASGI config for foodgram_project project.
+"""ASGI-конфигурация проекта Foodgram.
 
-It exposes the ASGI callable as a module-level variable named ``application``.
-
-For more information on this file, see
-https://docs.djangoproject.com/en/6.1/howto/deployment/asgi/
+Экспонирует ASGI-callable как модульную переменную ``application``.
+Подробнее: https://docs.djangoproject.com/en/5.1/howto/deployment/asgi/
 """
 
 import os
