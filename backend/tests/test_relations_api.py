@@ -59,10 +59,10 @@ class TestRelations:
                 else 'is_in_shopping_cart')
         assert user_client.get(
             f'/api/recipes/{recipe.id}/'
-        ).data[flag] is True
-        assert stranger_client.get(
+        ).data[flag]
+        assert not stranger_client.get(
             f'/api/recipes/{recipe.id}/'
-        ).data[flag] is False
+        ).data[flag]
 
 
 class TestDownloadShoppingCart:

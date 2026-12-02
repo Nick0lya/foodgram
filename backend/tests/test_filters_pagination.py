@@ -8,8 +8,8 @@ from recipes.pagination import CustomPagination
 pytestmark = pytest.mark.django_db
 
 RECIPES_URL = '/api/recipes/'
-PAGE_SIZE = getattr(CustomPagination, 'page_size', None) or \
-    settings.REST_FRAMEWORK['PAGE_SIZE']
+PAGE_SIZE = (getattr(CustomPagination, 'page_size', None)
+             or settings.REST_FRAMEWORK['PAGE_SIZE'])
 
 
 class TestTagsFilter:

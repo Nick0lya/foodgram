@@ -25,15 +25,15 @@ class TestUsersList:
         assert anon_client.get('/api/users/999999/').status_code == 404
 
     def test_is_subscribed_false_for_anonymous(self, anon_client, author):
-        assert anon_client.get(
-            f'/api/users/{author.id}/').data['is_subscribed'] is False
+        assert not anon_client.get(
+            f'/api/users/{author.id}/').data['is_subscribed']
 
     def test_is_subscribed_reflects_follow(self, user_client, user, author):
-        assert user_client.get(
-            f'/api/users/{author.id}/').data['is_subscribed'] is False
+        assert not user_client.get(
+            f'/api/users/{author.id}/').data['is_subscribed']
         Follow.objects.create(user=user, author=author)
         assert user_client.get(
-            f'/api/users/{author.id}/').data['is_subscribed'] is True
+            f'/api/users/{author.id}/').data['is_subscribed']
 
 
 class TestAvatar:

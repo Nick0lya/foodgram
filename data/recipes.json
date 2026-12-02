@@ -1,0 +1,122 @@
+[
+  {
+    "name": "Классический борщ",
+    "text": "Сварите бульон. Обжарьте свеклу с морковью и луком. Добавьте в бульон картофель, затем зажарку и капусту. Варите до готовности, добавьте чеснок и зелень.",
+    "cooking_time": 120,
+    "tags": [2],
+    "ingredients": [{"id": 1, "amount": 300}, {"id": 2, "amount": 100}, {"id": 3, "amount": 100}, {"id": 9, "amount": 5}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Тонкие блинчики",
+    "text": "Смешайте яйца, сахар и соль. Добавьте молоко и муку, замесите жидкое тесто. Жарьте на раскаленной сковороде с двух сторон до золотистого цвета.",
+    "cooking_time": 40,
+    "tags": [1],
+    "ingredients": [{"id": 4, "amount": 2}, {"id": 5, "amount": 200}, {"id": 6, "amount": 30}, {"id": 7, "amount": 500}, {"id": 8, "amount": 30}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Салат Цезарь",
+    "text": "Обжарьте куриное филе и сухарики. Нарвите салат айсберг. Смешайте ингредиенты, полейте соусом Цезарь и посыпьте пармезаном.",
+    "cooking_time": 30,
+    "tags": [2],
+    "ingredients": [{"id": 11, "amount": 300}, {"id": 12, "amount": 150}, {"id": 13, "amount": 50}, {"id": 14, "amount": 30}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Паста Карбонара",
+    "text": "Отварите спагетти. Обжарьте бекон. Смешайте яйца с тертым пармезаном и черным перцем. Соедините горячую пасту с беконом и яичной смесью, быстро перемешайте.",
+    "cooking_time": 25,
+    "tags": [3],
+    "ingredients": [{"id": 15, "amount": 200}, {"id": 16, "amount": 100}, {"id": 4, "amount": 2}, {"id": 13, "amount": 50}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Салат Оливье",
+    "text": "Отварите картофель, морковь и яйца. Нарежьте кубиками овощи, яйца, колбасу и соленые огурцы. Заправьте майонезом и перемешайте.",
+    "cooking_time": 60,
+    "tags": [2],
+    "ingredients": [{"id": 1, "amount": 200}, {"id": 2, "amount": 150}, {"id": 4, "amount": 3}, {"id": 17, "amount": 200}, {"id": 18, "amount": 150}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Домашние сырники",
+    "text": "Смешайте творог, яйцо, сахар и муку. Сформируйте шайбочки. Обжарьте на сковороде с маслом до румяной корочки с двух сторон.",
+    "cooking_time": 30,
+    "tags": [1],
+    "ingredients": [{"id": 19, "amount": 400}, {"id": 4, "amount": 1}, {"id": 6, "amount": 30}, {"id": 5, "amount": 50}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Греческий салат",
+    "text": "Нарежьте крупными кубиками помидоры, огурцы и болгарский перец. Добавьте маслины и кубики феты. Заправьте оливковым маслом и орегано.",
+    "cooking_time": 15,
+    "tags": [2],
+    "ingredients": [{"id": 20, "amount": 200}, {"id": 21, "amount": 150}, {"id": 22, "amount": 100}, {"id": 23, "amount": 100}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Домашние пельмени",
+    "text": "Замесите тесто из муки, воды и яйца. Приготовьте фарш из мяса с луком и специями. Раскатайте тесто, вырежьте кружки, положите начинку и залепите.",
+    "cooking_time": 90,
+    "tags": [3],
+    "ingredients": [{"id": 5, "amount": 400}, {"id": 4, "amount": 1}, {"id": 24, "amount": 500}, {"id": 3, "amount": 100}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Тирамису",
+    "text": "Взбейте маскарпоне с желтками и сахаром. Отдельно взбейте белки. Соедините массы. Обмакните печенье савоярди в кофе с ликером и выложите слоями с кремом.",
+    "cooking_time": 45,
+    "tags": [4],
+    "ingredients": [{"id": 25, "amount": 250}, {"id": 4, "amount": 3}, {"id": 6, "amount": 100}, {"id": 26, "amount": 200}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Куриный суп с лапшой",
+    "text": "Сварите куриный бульон. Добавьте нарезанный картофель и морковь. За 10 минут до готовности добавьте домашнюю лапшу и зелень.",
+    "cooking_time": 60,
+    "tags": [2],
+    "ingredients": [{"id": 27, "amount": 400}, {"id": 1, "amount": 200}, {"id": 2, "amount": 100}, {"id": 28, "amount": 100}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Гуляш из говядины",
+    "text": "Обжарьте кусочки говядины. Добавьте лук и морковь, тушите 10 минут. Залейте водой или бульоном, добавьте томатную пасту и тушите под крышкой 1.5 часа.",
+    "cooking_time": 120,
+    "tags": [3],
+    "ingredients": [{"id": 29, "amount": 500}, {"id": 3, "amount": 150}, {"id": 2, "amount": 100}, {"id": 30, "amount": 50}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Шарлотка с яблоками",
+    "text": "Взбейте яйца с сахаром до пышной пены. Аккуратно вмешайте муку. Яблоки нарежьте дольками. Выложите яблоки в форму, залейте тестом и выпекайте при 180°C 40 минут.",
+    "cooking_time": 60,
+    "tags": [4],
+    "ingredients": [{"id": 4, "amount": 4}, {"id": 6, "amount": 150}, {"id": 5, "amount": 150}, {"id": 31, "amount": 400}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Рис с овощами",
+    "text": "Обжарьте лук и морковь. Добавьте промытый рис, залейте водой в пропорции 1:2. Посолите, добавьте специи и тушите под крышкой до впитывания воды.",
+    "cooking_time": 35,
+    "tags": [2],
+    "ingredients": [{"id": 32, "amount": 200}, {"id": 3, "amount": 100}, {"id": 2, "amount": 100}, {"id": 9, "amount": 5}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Винегрет",
+    "text": "Отварите свеклу, картофель и морковь. Нарежьте кубиками овощи и соленые огурцы. Добавьте зеленый горошек и квашеную капусту. Заправьте подсолнечным маслом.",
+    "cooking_time": 60,
+    "tags": [2],
+    "ingredients": [{"id": 1, "amount": 150}, {"id": 2, "amount": 150}, {"id": 33, "amount": 150}, {"id": 34, "amount": 100}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  },
+  {
+    "name": "Пышные панкейки",
+    "text": "Смешайте сухие ингредиенты. Отдельно взбейте молоко с яйцом и маслом. Соедините смеси, не перемешивайте слишком долго. Жарьте на сухой сковороде до появления пузырьков.",
+    "cooking_time": 25,
+    "tags": [1],
+    "ingredients": [{"id": 5, "amount": 200}, {"id": 7, "amount": 250}, {"id": 4, "amount": 1}, {"id": 6, "amount": 30}],
+    "image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  }
+]

@@ -16,19 +16,24 @@ load_dotenv(BASE_DIR / '.env')
 
 # --- Базовые настройки -----------------------------------------------------
 
-SECRET_KEY = os.getenv('SECRET_KEY')
-if not SECRET_KEY:
-    raise RuntimeError('Переменная окружения SECRET_KEY не задана')
+SECRET_KEY = os.getenv('SECRET_KEY',
+    default='Kuda_idem_my_s_pyatachkom?_Bolshoy-bolshoy_SECRET!'
+)
+# if not SECRET_KEY:
+#     raise RuntimeError('Переменная окружения SECRET_KEY не задана')
 
 DEBUG = os.getenv('DEBUG', default='False') == 'True'
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv(
-        'ALLOWED_HOSTS', 'localhost,127.0.0.1'
-    ).split(',')
-    if host.strip()
-]
+# ALLOWED_HOSTS = [
+#     host.strip()
+#     for host in os.getenv(
+#         'ALLOWED_HOSTS', 'localhost,127.0.0.1'
+#     ).split(',')
+#     if host.strip()
+# ]
+
+ALLOWED_HOSTS = (os.getenv('ALLOWED_HOSTS',
+                           default='localhost,127.0.0.1').split(','))
 
 USE_X_FORWARDED_HOST = True
 
@@ -51,7 +56,7 @@ INSTALLED_APPS = [
     'djoser',
     'django_filters',
     # Локальные приложения
-    'users.apps.UsersConfig',
+    # 'users.apps.UsersConfig',
     'recipes.apps.RecipesConfig',
 ]
 
@@ -203,14 +208,19 @@ if not DEBUG:
     SECURE_HSTS_SECONDS = 31536000 if USE_HTTPS else 0
     SECURE_HSTS_INCLUDE_SUBDOMAINS = USE_HTTPS
 
-CSRF_TRUSTED_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv(
+# CSRF_TRUSTED_ORIGINS = [
+#     origin.strip()
+#     for origin in os.getenv(
+#         'CSRF_TRUSTED_ORIGINS',
+#         'http://localhost,http://127.0.0.1',
+#     ).split(',')
+#     if origin.strip()
+# ]
+
+CSRF_TRUSTED_ORIGINS = os.getenv(
         'CSRF_TRUSTED_ORIGINS',
-        'http://localhost,http://127.0.0.1',
-    ).split(',')
-    if origin.strip()
-]
+        default='http://localhost,http://127.0.0.1').split(',')
+
 CSRF_TRUSTED_ORIGINS += [
     f'https://{host}' for host in ALLOWED_HOSTS
     if host not in ('localhost', '127.0.0.1')

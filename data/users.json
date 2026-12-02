@@ -1,0 +1,23 @@
+[
+  {
+    "username": "albert_e",
+    "first_name": "Альберт",
+    "last_name": "Эйнштейн",
+    "email": "albert@physics.com",
+    "password": "E=mc2_1879"
+  },
+  {
+    "username": "yuri_g",
+    "first_name": "Юрий",
+    "last_name": "Гагарин",
+    "email": "yuri@space.com",
+    "password": "Poyekhali_1961"
+  },
+  {
+    "username": "vld_z",
+    "first_name": "Владимир",
+    "last_name": "Жириновский",
+    "email": "vld@ldpr.com",
+    "password": "SlushayteMenya_1946"
+  }
+]

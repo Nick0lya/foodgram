@@ -1,4 +1,3 @@
-# flake8: noqa
 """Настройки для запуска pytest: изолированная БД, быстрые хешеры, отключённый HTTPS."""
 from .settings import *  # noqa: F401,F403
 

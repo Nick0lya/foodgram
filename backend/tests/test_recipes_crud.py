@@ -41,8 +41,8 @@ class TestRead:
 
     def test_flags_false_for_anonymous(self, anon_client, recipe):
         data = anon_client.get(detail_url(recipe.id)).data
-        assert data['is_favorited'] is False
-        assert data['is_in_shopping_cart'] is False
+        assert not data['is_favorited']
+        assert not data['is_in_shopping_cart']
 
     def test_detail_missing(self, anon_client):
         assert anon_client.get(detail_url(999999)).status_code == 404
@@ -58,7 +58,7 @@ class TestCreate:
         assert response.data['name'] == recipe_payload['name']
         assert [t['id'] for t in response.data['tags']] == [tag.id]
         assert response.data['ingredients'][0]['id'] == ingredient.id
-        assert response.data['is_favorited'] is False
+        assert not response.data['is_favorited']
 
         created = Recipe.objects.get(pk=response.data['id'])
         assert created.author == user
