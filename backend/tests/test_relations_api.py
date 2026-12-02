@@ -1,4 +1,4 @@
-"""Избранное и список покупок (одинаковый контракт), выгрузка списка покупок."""
+"""Избранное и список покупок, выгрузка списка покупок."""
 from decimal import Decimal
 
 import pytest
@@ -48,23 +48,33 @@ class TestRelations:
         assert anon_client.delete(url).status_code == 401
 
     def test_missing_recipe(self, user_client, relation):
-        assert user_client.post(relation_url(999999, relation)).status_code == 404
+        assert user_client.post(
+            relation_url(999999, relation)).status_code == 404
 
-    def test_isolated_between_users(self, user_client, stranger_client, recipe, relation):
+    def test_isolated_between_users(self, user_client, stranger_client,
+                                    recipe, relation):
         user_client.post(relation_url(recipe.id, relation))
-        flag = 'is_favorited' if relation == 'favorite' else 'is_in_shopping_cart'
-        assert user_client.get(f'/api/recipes/{recipe.id}/').data[flag] is True
-        assert stranger_client.get(f'/api/recipes/{recipe.id}/').data[flag] is False
+        flag = ('is_favorited'
+                if relation == 'favorite'
+                else 'is_in_shopping_cart')
+        assert user_client.get(
+            f'/api/recipes/{recipe.id}/'
+        ).data[flag] is True
+        assert stranger_client.get(
+            f'/api/recipes/{recipe.id}/'
+        ).data[flag] is False
 
 
 class TestDownloadShoppingCart:
     URL = '/api/recipes/download_shopping_cart/'
 
-    def test_aggregates_ingredients(self, user_client, user, author, make_recipe,
-                                    ingredient, second_ingredient):
+    def test_aggregates_ingredients(
+            self, user_client, user, author, make_recipe, ingredient,
+            second_ingredient):
         first = make_recipe(author, name='Первый',
                             amounts={ingredient: Decimal('100'),
-                                     second_ingredient: Decimal('50')})
+                                     second_ingredient: Decimal('50')
+                                     })
         second = make_recipe(author, name='Второй',
                              amounts={ingredient: Decimal('200')})
         for recipe in (first, second):

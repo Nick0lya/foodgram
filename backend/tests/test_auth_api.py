@@ -26,10 +26,12 @@ def registration_payload():
 
 class TestRegistration:
     def test_success(self, anon_client, registration_payload):
-        response = anon_client.post(USERS_URL, registration_payload, format='json')
+        response = anon_client.post(
+            USERS_URL, registration_payload, format='json')
         assert response.status_code == 201
         assert 'password' not in response.data
-        assert {'id', 'email', 'username', 'first_name', 'last_name'} <= set(response.data)
+        assert ({'id', 'email', 'username', 'first_name', 'last_name'}
+                <= set(response.data))
         created = User.objects.get(email=registration_payload['email'])
         assert created.username == registration_payload['username']
         assert created.check_password(PASSWORD)
@@ -38,7 +40,8 @@ class TestRegistration:
     @pytest.mark.parametrize('field', ['email', 'username'])
     def test_duplicate(self, anon_client, user, registration_payload, field):
         registration_payload[field] = getattr(user, field)
-        response = anon_client.post(USERS_URL, registration_payload, format='json')
+        response = anon_client.post(
+            USERS_URL, registration_payload, format='json')
         assert response.status_code == 400
         assert field in response.data
 
@@ -46,13 +49,15 @@ class TestRegistration:
         'email', 'username', 'first_name', 'last_name', 'password'])
     def test_missing_field(self, anon_client, registration_payload, field):
         registration_payload.pop(field)
-        response = anon_client.post(USERS_URL, registration_payload, format='json')
+        response = anon_client.post(
+            USERS_URL, registration_payload, format='json')
         assert response.status_code == 400
 
     @pytest.mark.parametrize('password', ['123', '12345678', 'password'])
     def test_weak_password(self, anon_client, registration_payload, password):
         registration_payload['password'] = password
-        response = anon_client.post(USERS_URL, registration_payload, format='json')
+        response = anon_client.post(
+            USERS_URL, registration_payload, format='json')
         assert response.status_code == 400
         assert User.objects.count() == 0
 
@@ -60,16 +65,21 @@ class TestRegistration:
         ('email', 'not-an-email'),
         ('username', 'bad user!'),
     ])
-    def test_invalid_format(self, anon_client, registration_payload, field, value):
+    def test_invalid_format(self, anon_client, registration_payload,
+                            field, value):
         registration_payload[field] = value
-        response = anon_client.post(USERS_URL, registration_payload, format='json')
+        response = anon_client.post(
+            USERS_URL, registration_payload, format='json')
         assert response.status_code == 400
 
 
 class TestToken:
     def test_login_success(self, anon_client, user):
         response = anon_client.post(
-            LOGIN_URL, {'email': user.email, 'password': PASSWORD}, format='json')
+            LOGIN_URL,
+            {'email': user.email, 'password': PASSWORD},
+            format='json'
+        )
         assert response.status_code == 200
         assert 'auth_token' in response.data
         assert Token.objects.filter(

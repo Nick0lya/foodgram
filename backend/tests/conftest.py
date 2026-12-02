@@ -42,7 +42,8 @@ def make_png(width=1, height=1, rgb=(255, 0, 0)):
             + chunk(b'IEND', b''))
 
 
-IMAGE_DATA_URI = 'data:image/png;base64,' + base64.b64encode(make_png()).decode()
+IMAGE_DATA_URI = ('data:image/png;base64,'
+                  + base64.b64encode(make_png()).decode())
 
 
 @pytest.fixture(autouse=True)
@@ -160,7 +161,7 @@ def recipe_payload(ingredient, tag):
 
 @pytest.fixture
 def make_recipe(db, ingredient):
-    """Фабрика рецептов: make_recipe(author, name=..., tags=[...], amounts={...})."""
+    """Создание рецептов."""
     def factory(author, name='Рецепт', tags=(), amounts=None, cooking_time=10):
         recipe = Recipe.objects.create(
             author=author, name=name, text='Описание',

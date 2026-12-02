@@ -25,17 +25,21 @@ class TestUsersList:
         assert anon_client.get('/api/users/999999/').status_code == 404
 
     def test_is_subscribed_false_for_anonymous(self, anon_client, author):
-        assert anon_client.get(f'/api/users/{author.id}/').data['is_subscribed'] is False
+        assert anon_client.get(
+            f'/api/users/{author.id}/').data['is_subscribed'] is False
 
     def test_is_subscribed_reflects_follow(self, user_client, user, author):
-        assert user_client.get(f'/api/users/{author.id}/').data['is_subscribed'] is False
+        assert user_client.get(
+            f'/api/users/{author.id}/').data['is_subscribed'] is False
         Follow.objects.create(user=user, author=author)
-        assert user_client.get(f'/api/users/{author.id}/').data['is_subscribed'] is True
+        assert user_client.get(
+            f'/api/users/{author.id}/').data['is_subscribed'] is True
 
 
 class TestAvatar:
     def test_upload_and_delete(self, user_client, user):
-        response = user_client.put(AVATAR_URL, {'avatar': IMAGE_DATA_URI}, format='json')
+        response = user_client.put(
+            AVATAR_URL, {'avatar': IMAGE_DATA_URI}, format='json')
         assert response.status_code == 200
         assert set(response.data) == {'avatar'}
         assert response.data['avatar'].endswith('.png')
@@ -62,15 +66,19 @@ class TestAvatar:
         'data:image/png;base64,%%%%invalid%%%%',
     ], ids=['plain-text', 'broken-base64'])
     def test_invalid_image(self, user_client, value):
-        response = user_client.put(AVATAR_URL, {'avatar': value}, format='json')
+        response = user_client.put(
+            AVATAR_URL, {'avatar': value}, format='json')
         assert response.status_code == 400
 
     def test_missing_field(self, user_client):
-        assert user_client.put(AVATAR_URL, {}, format='json').status_code == 400
+        assert user_client.put(
+            AVATAR_URL, {}, format='json').status_code == 400
 
     def test_anonymous(self, anon_client):
         assert anon_client.put(
-            AVATAR_URL, {'avatar': IMAGE_DATA_URI}, format='json').status_code == 401
+            AVATAR_URL, {'avatar': IMAGE_DATA_URI}, format='json'
+        ).status_code == 401
 
     def test_method_not_allowed(self, user_client):
-        assert user_client.post(AVATAR_URL, {}, format='json').status_code == 405
+        assert user_client.post(
+            AVATAR_URL, {}, format='json').status_code == 405

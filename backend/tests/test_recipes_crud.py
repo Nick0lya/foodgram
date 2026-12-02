@@ -31,17 +31,13 @@ class TestRead:
         assert set(response.data['ingredients'][0]) == {
             'id', 'name', 'measurement_unit', 'amount'}
 
-    # def test_amount_is_number(self, anon_client, recipe):
-    #     amount = anon_client.get(
-    #         detail_url(recipe.id)).data['ingredients'][0]['amount']
-    #     assert isinstance(amount, (int, float)) and not isinstance(amount, bool)
-
     def test_amount_is_number(self, anon_client, recipe):
         """В JSON, который уходит клиенту, amount — число, а не строка."""
         response = anon_client.get(detail_url(recipe.id))
         payload = json.loads(response.content)
         amount = payload['ingredients'][0]['amount']
-        assert isinstance(amount, (int, float)) and not isinstance(amount, bool)
+        assert (isinstance(amount, (int, float))
+                and not isinstance(amount, bool))
 
     def test_flags_false_for_anonymous(self, anon_client, recipe):
         data = anon_client.get(detail_url(recipe.id)).data
@@ -53,8 +49,8 @@ class TestRead:
 
 
 class TestCreate:
-    def test_create_returns_full_object(self, user_client, user, recipe_payload,
-                                        ingredient, tag):
+    def test_create_returns_full_object(self, user_client, user,
+                                        recipe_payload, ingredient, tag):
         response = user_client.post(RECIPES_URL, recipe_payload, format='json')
         assert response.status_code == 201
         assert set(response.data) == RECIPE_FIELDS
@@ -80,8 +76,10 @@ class TestUpdate:
         payload = {**recipe_payload,
                    'name': 'Обновлённый рецепт',
                    'tags': [second_tag.id],
-                   'ingredients': [{'id': second_ingredient.id, 'amount': 250}]}
-        response = author_client.put(detail_url(recipe.id), payload, format='json')
+                   'ingredients': [{'id': second_ingredient.id,
+                                    'amount': 250}]}
+        response = author_client.put(detail_url(recipe.id),
+                                     payload, format='json')
         assert response.status_code == 200
         assert set(response.data) == RECIPE_FIELDS
         assert response.data['name'] == 'Обновлённый рецепт'
@@ -89,16 +87,11 @@ class TestUpdate:
         assert recipe.name == 'Обновлённый рецепт'
         assert [t.id for t in recipe.tags.all()] == [second_tag.id]
         assert recipe.recipe_ingredients.count() == 1
-        assert recipe.recipe_ingredients.first().ingredient == second_ingredient
+        assert recipe.recipe_ingredients.first(
+        ).ingredient == second_ingredient
 
-    # def test_patch_partial(self, author_client, recipe):
-    #     response = author_client.patch(
-    #         detail_url(recipe.id), {'name': 'Только имя'}, format='json')
-    #     assert response.status_code == 200
-    #     assert response.data['name'] == 'Только имя'
-    #     assert response.data['text'] == recipe.text
-
-    def test_patch_with_full_payload(self, author_client, recipe, recipe_payload):
+    def test_patch_with_full_payload(self, author_client, recipe,
+                                     recipe_payload):
         recipe_payload['name'] = 'Обновлено через PATCH'
         response = author_client.patch(
             detail_url(recipe.id), recipe_payload, format='json')
@@ -109,7 +102,8 @@ class TestUpdate:
         assert recipe.name == 'Обновлено через PATCH'
 
     @pytest.mark.parametrize('field', ['tags', 'ingredients'])
-    def test_patch_requires_field(self, author_client, recipe, recipe_payload, field):
+    def test_patch_requires_field(self, author_client, recipe,
+                                  recipe_payload, field):
         """Контракт коллекции: tags и ingredients обязательны и при PATCH."""
         recipe_payload.pop(field)
         response = author_client.patch(
@@ -131,7 +125,8 @@ class TestUpdate:
 
     def test_anonymous(self, anon_client, recipe, recipe_payload):
         assert anon_client.put(
-            detail_url(recipe.id), recipe_payload, format='json').status_code == 401
+            detail_url(recipe.id), recipe_payload, format='json'
+        ).status_code == 401
 
 
 class TestDelete:

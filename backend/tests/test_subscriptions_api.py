@@ -3,7 +3,8 @@ import pytest
 
 from users.models import Follow
 
-from .conftest import (PAGINATION_FIELDS, SHORT_RECIPE_FIELDS, SUBSCRIBE_FIELDS)
+from .conftest import (PAGINATION_FIELDS, SHORT_RECIPE_FIELDS,
+                       SUBSCRIBE_FIELDS)
 
 pytestmark = pytest.mark.django_db
 
@@ -79,7 +80,8 @@ class TestSubscriptionsList:
         assert len(item['recipes']) == 2
         assert item['recipes_count'] == 5
 
-    def test_invalid_recipes_limit_ignored(self, user_client, user, author, make_recipe):
+    def test_invalid_recipes_limit_ignored(self, user_client, user, author,
+                                           make_recipe):
         make_recipe(author)
         Follow.objects.create(user=user, author=author)
         item = user_client.get(

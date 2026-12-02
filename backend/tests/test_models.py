@@ -65,7 +65,8 @@ class TestUserManager:
 
 
 class TestRecipeModels:
-    def test_recipe_created_with_relations(self, recipe, author, tag, ingredient):
+    def test_recipe_created_with_relations(self, recipe, author,
+                                           tag, ingredient):
         assert recipe.author == author
         assert list(recipe.tags.all()) == [tag]
         assert recipe.recipe_ingredients.count() == 1
@@ -86,7 +87,9 @@ class TestRecipeModels:
     def test_delete_recipe_removes_ingredient_links(self, recipe):
         recipe_id = recipe.id
         recipe.delete()
-        assert not RecipeIngredient.objects.filter(recipe_id=recipe_id).exists()
+        assert not RecipeIngredient.objects.filter(
+            recipe_id=recipe_id
+        ).exists(), 'Ингредиенты не удалились'
 
     def test_delete_author_cascades_recipes(self, recipe, author):
         author.delete()
@@ -102,12 +105,14 @@ class TestRecipeModels:
 class TestRelationUniqueness:
     """
     Защита от дублей на уровне БД.
+
     Если тест падает — добавьте unique_together ('user', 'recipe') в модель.
     """
 
     @pytest.mark.parametrize('model', [Favorite, ShoppingList])
     def test_unique_user_recipe(self, model):
-        unique_pairs = {tuple(sorted(pair)) for pair in model._meta.unique_together}
+        unique_pairs = {tuple(sorted(pair)) for pair
+                        in model._meta.unique_together}
         unique_pairs |= {
             tuple(sorted(constraint.fields))
             for constraint in model._meta.constraints

@@ -56,13 +56,15 @@ class TestShortLink:
         first = make_recipe(author, name='Первый')
         second = make_recipe(author, name='Второй')
         links = {
-            anon_client.get(f'/api/recipes/{r.id}/get-link/').data['short-link']
+            anon_client.get(
+                f'/api/recipes/{r.id}/get-link/').data['short-link']
             for r in (first, second)
         }
         assert len(links) == 2
 
     def test_missing_recipe(self, anon_client):
-        assert anon_client.get('/api/recipes/999999/get-link/').status_code == 404
+        assert anon_client.get(
+            '/api/recipes/999999/get-link/').status_code == 404
 
 
 @pytest.mark.django_db
@@ -83,7 +85,8 @@ class TestLoadIngredients:
         assert Ingredient.objects.get(name='Соль').measurement_unit == 'г'
 
     def test_clear_flag(self, tmp_path, ingredient):
-        path = self._write(tmp_path, [{'name': 'Соль', 'measurement_unit': 'г'}])
+        path = self._write(
+            tmp_path, [{'name': 'Соль', 'measurement_unit': 'г'}])
         call_command('load_ingredients', f'--file={path}', '--clear',
                      stdout=io.StringIO())
         assert Ingredient.objects.count() == 1
