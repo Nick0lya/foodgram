@@ -149,8 +149,7 @@ jobs:
           token: ${{ secrets.TELEGRAM_TOKEN }}
           message: |
             🍽 Foodgram: деплой ${{ needs.deploy.result }}
-            Коммит: ${{ github.sha }}
-            Сайт: ${{ secrets.HOST }}
+            Сайт: https://foodgram-nick.duckdns.org/recipes
 
 
           # 🍽 Foodgram: деплой ${{ needs.deploy.result }}
