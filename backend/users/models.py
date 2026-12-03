@@ -51,11 +51,7 @@ class User(AbstractUser):
     Вход осуществляется по email. Username используется как никнейм.
     """
 
-    email = models.EmailField(
-        'Адрес e-mail',
-        unique=True,
-        max_length=254,
-    )
+    email = models.EmailField('Адрес e-mail', unique=True, max_length=254,)
     username = models.CharField(
         'Уникальный никнейм',
         unique=True,

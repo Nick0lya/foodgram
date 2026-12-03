@@ -13,8 +13,8 @@ from users.models import User
 class Tag(models.Model):
     """Модель тега."""
 
-    name = models.CharField('Тег', max_length=200, unique=True)
-    slug = models.SlugField('Слаг тега', max_length=200, unique=True)
+    name = models.CharField('Тег', max_length=32, unique=True)
+    slug = models.SlugField('Слаг тега', max_length=32, unique=True)
     popularity = models.PositiveIntegerField(default=0, db_index=True)
 
     class Meta:
@@ -29,9 +29,9 @@ class Tag(models.Model):
 class Ingredient(models.Model):
     """Модель ингредиента."""
 
-    name = models.CharField('Ингредиент', max_length=200)
+    name = models.CharField('Ингредиент', max_length=128)
     measurement_unit = models.CharField(
-        'Единица измерения', max_length=10
+        'Единица измерения', max_length=64
     )
 
     class Meta:
@@ -55,8 +55,8 @@ class Recipe(models.Model):
         related_name='recipes',
         verbose_name='Автор рецепта',
     )
-    name = models.CharField('Название рецепта', max_length=200)
-    image = models.ImageField('Изображение',upload_to='recipes/',
+    name = models.CharField('Название рецепта', max_length=256)
+    image = models.ImageField('Изображение', upload_to='recipes/',
                               max_length=500)
     text = models.TextField('Описание рецепта')
     ingredients = models.ManyToManyField(
@@ -70,7 +70,7 @@ class Recipe(models.Model):
         related_name='recipes',
         verbose_name='Теги',
     )
-    cooking_time = models.PositiveSmallIntegerField(
+    cooking_time = models.PositiveIntegerField(
         'Время приготовления (в мин.)',
         validators=[
             MinValueValidator(
@@ -78,8 +78,8 @@ class Recipe(models.Model):
                 message='Время приготовления должно быть больше 0',
             ),
             MaxValueValidator(
-                28800,
-                message='Время приготовления не может превышать 20 дн.',
+                259200,
+                message='Время приготовления не может превышать 180 дней',
             ),
         ],
     )

@@ -37,7 +37,7 @@ jobs:
     name: Build & push images
     needs: tests
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' # Ограничение: только ветка main
+    if: github.ref_name == 'main'  # Ограничение: только ветка main
     strategy:
       matrix:
         component: [backend, frontend]
@@ -65,7 +65,7 @@ jobs:
     name: Deploy to server
     needs: build_and_push
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' # Ограничение: только ветка main
+    if: github.ref_name == 'main'  # Ограничение: только ветка main
     steps:
       - uses: actions/checkout@v4
 
@@ -110,16 +110,14 @@ jobs:
             cd ~/foodgram
             docker compose -p foodgram -f docker-compose.production.yml pull
             docker compose -p foodgram -f docker-compose.production.yml up -d --remove-orphans
-            docker compose -p foodgram -f docker-compose.production.yml exec -T backend \
-              python manage.py migrate --noinput
-            docker compose -p foodgram -f docker-compose.production.yml exec -T backend \
-              python manage.py collectstatic --noinput
+            docker compose -p foodgram -f docker-compose.production.yml exec -T backend python manage.py migrate --noinput
+            docker compose -p foodgram -f docker-compose.production.yml exec -T backend python manage.py collectstatic --noinput
 
   send_message:
     name: Telegram notification
     needs: deploy
     runs-on: ubuntu-latest
-    if: always() && github.ref == 'refs/heads/main' # Ограничение: только ветка main
+    if: always() && github.ref == 'main' # Ограничение: только ветка main
     steps:
       - uses: appleboy/telegram-action@master
         with:
