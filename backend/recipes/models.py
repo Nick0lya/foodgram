@@ -56,7 +56,8 @@ class Recipe(models.Model):
         verbose_name='Автор рецепта',
     )
     name = models.CharField('Название рецепта', max_length=200)
-    image = models.ImageField('Изображение', upload_to='recipes/')
+    image = models.ImageField('Изображение',upload_to='recipes/',
+                              max_length=500)
     text = models.TextField('Описание рецепта')
     ingredients = models.ManyToManyField(
         Ingredient,
