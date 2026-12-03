@@ -149,9 +149,14 @@ jobs:
           token: ${{ secrets.TELEGRAM_TOKEN }}
           message: |
             🍽 Foodgram: деплой ${{ needs.deploy.result }}
-            # Репозиторий: ${{ github.repository }}
-            # Ветка: ${{ github.ref_name }}
             Коммит: ${{ github.sha }}
-            # Автор: ${{ github.actor }}
-            # Лог: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
             Сайт: ${{ secrets.HOST }}
+
+
+          # 🍽 Foodgram: деплой ${{ needs.deploy.result }}
+          # # Репозиторий: ${{ github.repository }}
+          # # Ветка: ${{ github.ref_name }}
+          # Коммит: ${{ github.sha }}
+          # # Автор: ${{ github.actor }}
+          # # Лог: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # Сайт: ${{ secrets.HOST }}

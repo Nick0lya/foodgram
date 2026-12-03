@@ -7,10 +7,9 @@
 from djoser.serializers import UserCreateSerializer, UserSerializer
 from rest_framework import serializers
 
-from .models import Follow
+from .models import Follow, User
 
 from .fields import Base64ImageField
-from .models import User
 
 
 class CustomUserCreateSerializer(UserCreateSerializer):
