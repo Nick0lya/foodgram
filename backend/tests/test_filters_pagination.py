@@ -3,7 +3,8 @@ import pytest
 from django.conf import settings
 
 from recipes.models import Favorite, Ingredient, ShoppingList
-from recipes.pagination import CustomPagination
+# from recipes.pagination import CustomPagination
+from api.pagination import CustomPagination
 
 pytestmark = pytest.mark.django_db
 

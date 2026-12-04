@@ -40,7 +40,8 @@ USE_X_FORWARDED_HOST = True
 
 # --- Кастомная модель пользователя ----------------------------------------
 
-AUTH_USER_MODEL = 'users.User'
+# AUTH_USER_MODEL = 'users.User'
+AUTH_USER_MODEL = 'recipes.User'
 
 # --- Подключённые приложения ----------------------------------------------
 
@@ -57,8 +58,9 @@ INSTALLED_APPS = [
     'djoser',
     'django_filters',
     # Локальные приложения
-    'users.apps.UsersConfig',
+    # 'users.apps.UsersConfig',
     'recipes.apps.RecipesConfig',
+    'api.apps.ApiConfig',
 ]
 
 MIDDLEWARE = [
@@ -138,25 +140,38 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.AllowAny',
     ],
     'DEFAULT_PAGINATION_CLASS': (
-        'recipes.pagination.CustomPagination'
+        # 'recipes.pagination.CustomPagination'
+        'api.pagination.CustomPagination'  # <-- новый путь
     ),
     'PAGE_SIZE': PAGINATE_SIZE,
 }
 
 # --- DJOSER ----------------------------------------------------------------
 
+# DJOSER = {
+#     'LOGIN_FIELD': 'email',
+#     'USER_CREATE_PASSWORD_RETYPE': False,
+#     'TOKEN_MODEL': 'rest_framework.authtoken.models.Token',
+#     'SERIALIZERS': {
+#         'user_create': (
+#             'users.serializers.CustomUserCreateSerializer'
+#         ),
+#         'user': 'users.serializers.CustomUserSerializer',
+#         'current_user': 'users.serializers.CustomUserSerializer',
+#     },
+# }
+
 DJOSER = {
     'LOGIN_FIELD': 'email',
     'USER_CREATE_PASSWORD_RETYPE': False,
     'TOKEN_MODEL': 'rest_framework.authtoken.models.Token',
     'SERIALIZERS': {
-        'user_create': (
-            'users.serializers.CustomUserCreateSerializer'
-        ),
-        'user': 'users.serializers.CustomUserSerializer',
-        'current_user': 'users.serializers.CustomUserSerializer',
+        'user_create': ('api.serializers.CustomUserCreateSerializer'),
+        'user': 'api.serializers.CustomUserSerializer',
+        'current_user': ('api.serializers.CustomUserSerializer'),
     },
 }
+
 
 # --- Валидация паролей -----------------------------------------------------
 

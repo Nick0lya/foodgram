@@ -4,8 +4,9 @@ from decimal import Decimal
 import pytest
 from django.db import IntegrityError
 
-from recipes.models import Favorite, Recipe, RecipeIngredient, ShoppingList
-from users.models import User
+from recipes.models import (Favorite, Recipe, RecipeIngredient,
+                            ShoppingList, User)
+# from users.models import User
 
 from .conftest import PASSWORD
 

@@ -5,16 +5,78 @@
 """
 
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.db.models import Count
 
 from .models import (
     Favorite,
+    Follow,
     Ingredient,
     Recipe,
     RecipeIngredient,
     ShoppingList,
     Tag,
+    User,
 )
+
+
+@admin.register(User)
+class UserAdmin(BaseUserAdmin):
+    """Настройка админки для модели пользователя."""
+
+    list_display = (
+        'username',
+        'email',
+        'first_name',
+        'last_name',
+        'recipes_count',
+        'followers_count',
+        # 'is_staff',
+        # 'date_joined',
+    )
+    search_fields = ('email', 'username')
+    list_filter = ('is_staff', 'is_superuser', 'is_active')
+    ordering = ('-date_joined',)
+    # list_filter = ('email', 'username')
+    # search_fields = ('email', 'username')
+
+    def get_queryset(self, request):
+        """Аннотация для подсчёта рецептов и подписчиков."""
+        queryset = super().get_queryset(request)
+        return queryset.annotate(
+            recipes_count_annotated=Count(
+                'recipes', distinct=True
+            ),
+            followers_count_annotated=Count(
+                'following', distinct=True
+            ),
+        )
+
+    @admin.display(
+        description='Рецептов',
+        ordering='recipes_count_annotated',
+    )
+    def recipes_count(self, obj):
+        return obj.recipes_count_annotated
+
+    @admin.display(
+        description='Подписчиков',
+        ordering='followers_count_annotated',
+    )
+    def followers_count(self, obj):
+        return obj.followers_count_annotated
+
+
+@admin.register(Follow)
+class FollowAdmin(admin.ModelAdmin):
+    """Админка для модели Follow (подписки)."""
+
+    list_display = ('user', 'author')
+    search_fields = (
+        'user__username',
+        'author__username',
+    )
+    list_filter = ('author',)
 
 
 @admin.register(Tag)
@@ -31,6 +93,7 @@ class IngredientAdmin(admin.ModelAdmin):
 
     list_display = ('name', 'measurement_unit')
     search_fields = ('name',)
+    list_filter = ('measurement_unit',)
 
 
 class RecipeIngredientInline(admin.TabularInline):
@@ -57,7 +120,7 @@ class RecipeAdmin(admin.ModelAdmin):
         """Аннотирует queryset количеством добавлений в избранное."""
         queryset = super().get_queryset(request)
         return queryset.annotate(
-            favorites_count_annotated=Count('favorites')
+            favorites_count_annotated=Count('favorites', distinct=True)
         )
 
     @admin.display(
@@ -74,6 +137,10 @@ class FavoriteAdmin(admin.ModelAdmin):
     """Админка для модели Favorite."""
 
     list_display = ('user', 'recipe')
+    search_fields = (
+        'user__username',
+        'recipe__name',
+    )
 
 
 @admin.register(ShoppingList)
@@ -81,3 +148,7 @@ class ShoppingListAdmin(admin.ModelAdmin):
     """Админка для модели ShoppingList."""
 
     list_display = ('user', 'recipe')
+    search_fields = (
+        'user__username',
+        'recipe__name',
+    )
