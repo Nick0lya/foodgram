@@ -9,6 +9,8 @@ from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
+from .managers import UserManager
+
 
 # class UserManager(BaseUserManager):
 #     """Кастомный менеджер для модели пользователя."""
@@ -69,9 +71,11 @@ class User(AbstractUser):
         null=True,
         default='users/avatars/default.jpg',
     )
+    objects = UserManager()
 
     USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = ['username', 'first_name', 'last_name', 'password']
+    # REQUIRED_FIELDS = ['username', 'first_name', 'last_name', 'password']
+    REQUIRED_FIELDS = ['username', 'first_name', 'last_name']
 
     # objects = UserManager()
 
@@ -206,12 +210,12 @@ class Recipe(models.Model):
         verbose_name = 'Рецепт'
         verbose_name_plural = 'Рецепты'
         ordering = ('-pub_date', '-id')
-        constraints = [
-            models.UniqueConstraint(
-                fields=['name', 'author'],
-                name='unique_recipe_name_author',
-            ),
-        ]
+        # constraints = [
+        #     models.UniqueConstraint(
+        #         fields=['name', 'author'],
+        #         name='unique_recipe_name_author',
+        #     ),
+        # ]
 
     def __str__(self):
         return self.name[:50]

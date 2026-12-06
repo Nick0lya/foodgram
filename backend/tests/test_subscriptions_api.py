@@ -1,8 +1,7 @@
 """Подписки, отписки, список подписок, recipes_limit."""
 import pytest
 
-# from users.models import Follow
-from recipes.models import Follow
+from recipes.models import Follow, User
 
 from .conftest import (PAGINATION_FIELDS, SHORT_RECIPE_FIELDS,
                        SUBSCRIBE_FIELDS)

@@ -20,7 +20,7 @@ from rest_framework.response import Response
 
 from .filters import IngredientFilter, RecipeFilter
 from recipes.models import (Favorite, Follow, Ingredient, Recipe,
-                            RecipeIngredient, ShoppingList, Tag)
+                            RecipeIngredient, ShoppingList, Tag, User)
 from .pagination import CustomPagination
 from .permissions import IsAuthorOrAdminOrReadOnly
 from .serializers import (

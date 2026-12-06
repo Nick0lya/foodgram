@@ -9,7 +9,6 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 from recipes.models import Ingredient, Recipe, RecipeIngredient, Tag, User
-# from users.models import User
 
 PASSWORD = 'Str0ngPass!2026'
 NEW_PASSWORD = 'An0therPass!2026'
