@@ -14,7 +14,7 @@ urlpatterns = [
     path('api/', include('api.urls')),
     # path('api/', include('users.urls')),
     # path('api/', include('recipes.urls')),
-    # path('', include('recipes.urls')),
+    path('', include('recipes.urls')),
 ]
 
 # if settings.DEBUG:

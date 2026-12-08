@@ -7,6 +7,7 @@
 
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
+from django.urls import reverse
 from djoser.views import UserViewSet
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
@@ -288,18 +289,33 @@ class RecipeViewSet(viewsets.ModelViewSet):
 
     # --- Кастомные actions ---
 
+    # @action(
+    #     detail=True,
+    #     methods=('GET',),
+    #     permission_classes=(AllowAny,),
+    #     url_path='get-link',
+    # )
+    # def get_link(self, request, pk=None):
+    #     """Получение короткой ссылки на рецепт."""
+    #     recipe = get_object_or_404(Recipe, pk=pk)
+    #     short_link = get_short_link(recipe.id, request)
+    #     return Response(
+    #         {'short-link': short_link},
+    #         status=status.HTTP_200_OK,
+    #     )
+
     @action(
         detail=True,
         methods=('GET',),
-        permission_classes=(AllowAny,),
         url_path='get-link',
     )
     def get_link(self, request, pk=None):
         """Получение короткой ссылки на рецепт."""
-        recipe = get_object_or_404(Recipe, pk=pk)
-        short_link = get_short_link(recipe.id, request)
+        recipe = self.get_object()
+        short_path = reverse('recipes:recipe-short-link',
+                             kwargs={'pk': recipe.pk},)
         return Response(
-            {'short-link': short_link},
+            {'short-link': request.build_absolute_uri(short_path)},
             status=status.HTTP_200_OK,
         )
 
