@@ -37,7 +37,7 @@ jobs:
     name: Build & push images
     needs: tests
     runs-on: ubuntu-latest
-    if: github.ref_name == 'main'  # Ограничение: только ветка main
+    # if: github.ref_name == 'main'  # Ограничение: только ветка main
     strategy:
       matrix:
         component: [backend, frontend]
@@ -65,7 +65,7 @@ jobs:
     name: Deploy to server
     needs: build_and_push
     runs-on: ubuntu-latest
-    if: github.ref_name == 'main'  # Ограничение: только ветка main
+    # if: github.ref_name == 'main'  # Ограничение: только ветка main
     steps:
       - uses: actions/checkout@v4
 
@@ -141,7 +141,7 @@ jobs:
     name: Telegram notification
     needs: deploy
     runs-on: ubuntu-latest
-    if: always() && github.ref == 'main' # Ограничение: только ветка main
+    # if: always() && github.ref == 'main' # Ограничение: только ветка main
     steps:
       - uses: appleboy/telegram-action@master
         with:
