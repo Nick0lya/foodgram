@@ -15,7 +15,6 @@ PAGINATE_SIZE = int(os.getenv('PAGINATE_SIZE', default=10))
 load_dotenv(BASE_DIR / '.env')
 
 # --- Базовые настройки -----------------------------------------------------
-
 SECRET_KEY = os.getenv(
     'SECRET_KEY', default='Kuda_idem_my_s_pyatachkom?_Bolshoy-bolshoy_SECRET!'
 )
@@ -39,12 +38,9 @@ ALLOWED_HOSTS = (os.getenv('ALLOWED_HOSTS',
 USE_X_FORWARDED_HOST = True
 
 # --- Кастомная модель пользователя ----------------------------------------
-
-# AUTH_USER_MODEL = 'users.User'
 AUTH_USER_MODEL = 'recipes.User'
 
 # --- Подключённые приложения ----------------------------------------------
-
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',

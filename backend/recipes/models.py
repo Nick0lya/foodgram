@@ -9,44 +9,6 @@ from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 
-# from .managers import UserManager
-
-
-# class UserManager(BaseUserManager):
-#     """Кастомный менеджер для модели пользователя."""
-
-#     def create_user(
-#         self, email, username, password=None, **extra_fields
-#     ):
-#         """Создание обычного пользователя."""
-#         if not email:
-#             raise ValueError('Email обязателен для заполнения')
-#         if not username:
-#             raise ValueError(
-#                 'Имя пользователя обязательно для заполнения'
-#             )
-#         email = self.normalize_email(email)
-#         user = self.model(email=email, username=username, **extra_fields)
-#         user.set_password(password)
-#         user.save(using=self._db)
-#         return user
-
-#     def create_superuser(
-#         self, email, username, password=None, **extra_fields
-#     ):
-#         """Создание суперпользователя."""
-#         extra_fields.setdefault('is_staff', True)
-#         extra_fields.setdefault('is_superuser', True)
-#         if extra_fields.get('is_staff') is not True:
-#             raise ValueError(
-#                 'Суперпользователь должен иметь is_staff=True.'
-#             )
-#         if extra_fields.get('is_superuser') is not True:
-#             raise ValueError(
-#                 'Суперпользователь должен иметь is_superuser=True.'
-#             )
-#         return self.create_user(email, username, password, **extra_fields)
-
 
 class UserManager(BaseUserManager):
     """Менеджер кастомной модели пользователя."""
@@ -113,7 +75,6 @@ class User(AbstractUser):
     objects = UserManager()
 
     USERNAME_FIELD = 'email'
-    # REQUIRED_FIELDS = ['username', 'first_name', 'last_name', 'password']
     REQUIRED_FIELDS = ['username', 'first_name', 'last_name']
 
     # objects = UserManager()
