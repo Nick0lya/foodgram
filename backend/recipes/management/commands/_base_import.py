@@ -3,6 +3,7 @@ import json
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
+from django.db import transaction
 
 
 class BaseImportCommand(BaseCommand):
@@ -11,6 +12,8 @@ class BaseImportCommand(BaseCommand):
     model = None
     default_file = None
     fixture_name = None
+    unique_fields = ()
+    update_fields = ()
 
     def add_arguments(self, parser):
         """Регистрация аргументов командной строки."""
@@ -18,23 +21,17 @@ class BaseImportCommand(BaseCommand):
             '--file',
             type=str,
             default=self.default_file,
-            help=(
-                'Путь к JSON-файлу относительно корня '
-                'проекта'
-            ),
+            help='Путь к JSON-файлу относительно корня проекта',
         )
         parser.add_argument(
             '--clear',
             action='store_true',
-            help=(
-                'Удалить все существующие записи перед '
-                'загрузкой'
-            ),
+            help='Удалить все существующие записи перед загрузкой',
         )
 
     def handle(self, *args, **options):
-        """Читает JSON и создаёт объекты модели."""
-        file_path = settings.BASE_DIR.parent / options['file']
+        """Читает JSON и создаёт/обновляет объекты модели."""
+        file_path = settings.BASE_DIR / options['file']
         try:
             if options['clear']:
                 deleted_count, _ = (
@@ -46,21 +43,38 @@ class BaseImportCommand(BaseCommand):
                         f'{deleted_count}'
                     )
                 )
-            with open(
-                file_path, 'r', encoding='utf-8'
-            ) as f:
+            with open(file_path, 'r', encoding='utf-8') as f:
                 data = json.load(f)
-            objects = [
-                self.model(**item) for item in data
-            ]
-            created = self.model.objects.bulk_create(
-                objects,
-                ignore_conflicts=True,
-            )
+
+            created_count = 0
+            updated_count = 0
+            
+            with transaction.atomic():
+                for item in data:
+                    lookup_kwargs = {
+                        field: item[field]
+                        for field in self.unique_fields
+                    }
+                    defaults = {
+                        field: item[field]
+                        for field in self.update_fields
+                    }
+                    _, created = (
+                        self.model.objects.update_or_create(
+                            **lookup_kwargs,
+                            defaults=defaults,
+                        )
+                    )
+                    if created:
+                        created_count += 1
+                    else:
+                        updated_count += 1
+
             self.stdout.write(
                 self.style.SUCCESS(
                     f'Загружено {self.fixture_name}: '
-                    f'{len(created)} '
+                    f'{created_count} создано, '
+                    f'{updated_count} обновлено '
                     f'из файла {options["file"]}'
                 )
             )

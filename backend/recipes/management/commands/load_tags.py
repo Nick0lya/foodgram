@@ -10,7 +10,6 @@ class Command(BaseImportCommand):
     model = Tag
     default_file = 'data/tags.json'
     fixture_name = 'тегов'
-    help = (
-        'Загрузка тегов '
-        '(по умолчанию: data/tags.json)'
-    )
+    unique_fields = ('slug',)
+    update_fields = ('name',)
+    help = 'Загрузка тегов (по умолчанию: data/tags.json)'
