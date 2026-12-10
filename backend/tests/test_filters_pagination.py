@@ -3,13 +3,12 @@ import pytest
 from django.conf import settings
 
 from recipes.models import Favorite, Ingredient, ShoppingList
-# from recipes.pagination import CustomPagination
-from api.pagination import CustomPagination
+from api.pagination import RecipePagination
 
 pytestmark = pytest.mark.django_db
 
 RECIPES_URL = '/api/recipes/'
-PAGE_SIZE = (getattr(CustomPagination, 'page_size', None)
+PAGE_SIZE = (getattr(RecipePagination, 'page_size', None)
              or settings.REST_FRAMEWORK['PAGE_SIZE'])
 
 
@@ -143,12 +142,12 @@ class TestPagination:
         assert anon_client.get(RECIPES_URL, {'page': 999}).status_code == 404
 
     @pytest.mark.skipif(
-        not getattr(CustomPagination, 'page_size_query_param', None),
+        not getattr(RecipePagination, 'page_size_query_param', None),
         reason='Пагинатор не поддерживает изменение размера страницы')
     def test_limit_param(self, anon_client, make_recipe, author):
         for index in range(5):
             make_recipe(author, name=f'Рецепт {index}')
-        param = CustomPagination.page_size_query_param
+        param = RecipePagination.page_size_query_param
         response = anon_client.get(RECIPES_URL, {param: 2})
         assert len(response.data['results']) == 2
         assert response.data['count'] == 5

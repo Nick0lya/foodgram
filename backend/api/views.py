@@ -22,8 +22,8 @@ from rest_framework.response import Response
 from .filters import IngredientFilter, RecipeFilter
 from recipes.models import (Favorite, Follow, Ingredient, Recipe,
                             RecipeIngredient, ShoppingList, Tag, User)
-from .pagination import CustomPagination
-from .permissions import IsAuthorOrAdminOrReadOnly
+from .pagination import RecipePagination
+from .permissions import IsAuthorOrReadOnly
 from .serializers import (
     AvatarSerializer,
     CustomUserSerializer,
@@ -40,7 +40,7 @@ from .utils import get_short_link
 class CustomUserViewSet(UserViewSet):
     """Кастомный вьюсет для пользователей с подписками."""
 
-    pagination_class = CustomPagination
+    pagination_class = RecipePagination
 
     def get_queryset(self):
         """Возвращает всех пользователей."""
@@ -191,11 +191,11 @@ class RecipeViewSet(viewsets.ModelViewSet):
     queryset = Recipe.objects.all()
     permission_classes = (
         IsAuthenticatedOrReadOnly,
-        IsAuthorOrAdminOrReadOnly,
+        IsAuthorOrReadOnly,
     )
     filter_backends = (DjangoFilterBackend,)
     filterset_class = RecipeFilter
-    pagination_class = CustomPagination
+    pagination_class = RecipePagination
 
     # --- Базовые переопределения ---
 

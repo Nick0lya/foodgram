@@ -136,8 +136,7 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.AllowAny',
     ],
     'DEFAULT_PAGINATION_CLASS': (
-        # 'recipes.pagination.CustomPagination'
-        'api.pagination.CustomPagination'  # <-- новый путь
+        'api.pagination.RecipePagination'
     ),
     'PAGE_SIZE': PAGINATE_SIZE,
 }

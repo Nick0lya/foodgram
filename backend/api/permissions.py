@@ -3,7 +3,7 @@
 from rest_framework import permissions
 
 
-class IsAuthorOrAdminOrReadOnly(permissions.BasePermission):
+class IsAuthorOrReadOnly(permissions.BasePermission):
     """Разрешение: автор объекта, администратор или только чтение.
 
     Безопасные методы (GET, HEAD, OPTIONS) разрешены всем.
@@ -12,6 +12,10 @@ class IsAuthorOrAdminOrReadOnly(permissions.BasePermission):
 
     def has_object_permission(self, request, view, recipe):
         """Проверяет права доступа к конкретному объекту."""
-        if request.method in permissions.SAFE_METHODS:
-            return True
-        return recipe.author == request.user or request.user.is_staff
+        # if request.method in permissions.SAFE_METHODS:
+        #     return True
+        # return recipe.author == request.user or request.user.is_staff
+        return (
+            request.method in permissions.SAFE_METHODS
+            or recipe.author == request.user
+        )

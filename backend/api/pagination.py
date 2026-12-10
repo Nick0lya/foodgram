@@ -3,7 +3,7 @@
 from rest_framework.pagination import PageNumberPagination
 
 
-class CustomPagination(PageNumberPagination):
+class RecipePagination(PageNumberPagination):
     """Пагинатор с поддержкой параметра ``limit``.
 
     Поддерживает параметры:
