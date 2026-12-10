@@ -113,29 +113,6 @@ jobs:
             docker compose -p foodgram -f docker-compose.production.yml up -d --remove-orphans
             docker compose -p foodgram -f docker-compose.production.yml exec -T backend python manage.py migrate --noinput
             docker compose -p foodgram -f docker-compose.production.yml exec -T backend python manage.py collectstatic --noinput
-      
-      # - name: Run deploy
-      #   uses: appleboy/ssh-action@v1.0.3
-      #   timeout-minutes: 3
-      #   with:
-      #     host: ${{ secrets.HOST }}
-      #     username: ${{ secrets.USER }}
-      #     password: ${{ secrets.SSH_PASSWORD }}
-      #     script: |
-      #       set -e
-      #       cd ~/foodgram
-            
-      #       # 1. Остановить backend (чтобы не было конфликта при миграциях)
-      #       docker compose -p foodgram -f docker-compose.production.yml stop backend
-            
-      #       # 2. Применить миграции отдельно (без collectstatic)
-      #       docker compose -p foodgram -f docker-compose.production.yml run --rm backend python manage.py migrate --noinput
-            
-      #       # 3. Собрать статику отдельно
-      #       docker compose -p foodgram -f docker-compose.production.yml run --rm backend python manage.py collectstatic --noinput
-            
-      #       # 4. Запустить все сервисы
-      #       docker compose -p foodgram -f docker-compose.production.yml up -d --remove-orphans
 
   send_message:
     name: Telegram notification
@@ -150,12 +127,3 @@ jobs:
           message: |
             🍽 Foodgram: деплой ${{ needs.deploy.result }}
             Сайт: https://foodgram-nick.duckdns.org/recipes
-
-
-          # 🍽 Foodgram: деплой ${{ needs.deploy.result }}
-          # # Репозиторий: ${{ github.repository }}
-          # # Ветка: ${{ github.ref_name }}
-          # Коммит: ${{ github.sha }}
-          # # Автор: ${{ github.actor }}
-          # # Лог: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          # Сайт: ${{ secrets.HOST }}

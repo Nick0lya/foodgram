@@ -24,7 +24,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        file_path = settings.BASE_DIR / options['file']
+        file_path = settings.BASE_DIR.parent / options['file']
         if not Path(file_path).exists():
             self.stdout.write(self.style.ERROR(f'Файл {file_path} не найден'))
             return
