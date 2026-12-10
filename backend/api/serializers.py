@@ -220,7 +220,7 @@ class RecipeSerializer(serializers.ModelSerializer):
         request = self.context.get('request')
         if not request or request.user.is_anonymous:
             return False
-        return recipe.shopping_list.filter(user=request.user).exists()
+        return recipe.purchases.filter(user=request.user).exists()
 
 
 class RecipeCreateUpdateSerializer(serializers.ModelSerializer):

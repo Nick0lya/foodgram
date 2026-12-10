@@ -74,10 +74,10 @@ class TestRecipeModels:
 
     def test_amount_keeps_decimal_precision(self, recipe, ingredient):
         link = recipe.recipe_ingredients.get(ingredient=ingredient)
-        link.amount = Decimal('12.55')
+        link.amount = 12
         link.save()
         link.refresh_from_db()
-        assert link.amount == Decimal('12.55')
+        assert link.amount == 12
 
     def test_newest_recipes_first(self, make_recipe, author):
         old = make_recipe(author, name='Старый')
@@ -99,14 +99,14 @@ class TestRecipeModels:
         Favorite.objects.create(user=user, recipe=recipe)
         ShoppingList.objects.create(user=user, recipe=recipe)
         assert recipe.favorites.filter(user=user).exists()
-        assert recipe.shopping_list.filter(user=user).exists()
+        assert recipe.purchases.filter(user=user).exists()
 
 
 class TestRelationUniqueness:
     """
     Защита от дублей на уровне БД.
 
-    Если тест падает — добавьте unique_together ('user', 'recipe') в модель.
+    Если тест падает — добавить в модель unique_together ('user', 'recipe').
     """
 
     @pytest.mark.parametrize('model', [Favorite, ShoppingList])

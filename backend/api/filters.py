@@ -53,21 +53,19 @@ class RecipeFilter(filters.FilterSet):
             'name',
         )
 
-    def filter_is_favorited(self, queryset, name, value):
+    def filter_is_favorited(self, favorites, name, value):
         """Фильтр по избранным рецептам текущего пользователя."""
         if value and self.request and self.request.user.is_authenticated:
-            return queryset.filter(
-                favorites__user=self.request.user
-            ).distinct()
-        return queryset
+            return favorites.filter(
+                favorites__user=self.request.user).distinct()
+        return favorites
 
-    def filter_is_in_shopping_cart(self, queryset, name, value):
+    def filter_is_in_shopping_cart(self, shopping_cart, name, value):
         """Фильтр по рецептам в списке покупок текущего пользователя."""
         if value and self.request and self.request.user.is_authenticated:
-            return queryset.filter(
-                shopping_list__user=self.request.user
-            ).distinct()
-        return queryset
+            return shopping_cart.filter(
+                purchases__user=self.request.user).distinct()
+        return shopping_cart
 
 
 class IngredientFilter(filters.FilterSet):
