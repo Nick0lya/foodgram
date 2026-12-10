@@ -34,7 +34,7 @@ class BaseImportCommand(BaseCommand):
 
     def handle(self, *args, **options):
         """Читает JSON и создаёт объекты модели."""
-        file_path = settings.BASE_DIR / options['file']
+        file_path = settings.BASE_DIR.parent / options['file']
         try:
             if options['clear']:
                 deleted_count, _ = (
@@ -62,6 +62,12 @@ class BaseImportCommand(BaseCommand):
                     f'Загружено {self.fixture_name}: '
                     f'{len(created)} '
                     f'из файла {options["file"]}'
+                )
+            )
+        except FileNotFoundError:
+            self.stdout.write(
+                self.style.ERROR(
+                    f'Файл {file_path} не найден'
                 )
             )
         except Exception as error:
