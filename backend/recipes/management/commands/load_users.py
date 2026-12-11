@@ -29,7 +29,7 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         """Основной метод команды."""
         file_path = (
-            settings.BASE_DIR / options['file']
+            settings.BASE_DIR.parent / options['file']
         )
         if not Path(file_path).exists():
             self.stdout.write(

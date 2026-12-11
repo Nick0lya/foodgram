@@ -52,6 +52,7 @@ class TestCreate:
     def test_create_returns_full_object(self, user_client, user,
                                         recipe_payload, ingredient, tag):
         response = user_client.post(RECIPES_URL, recipe_payload, format='json')
+        print(response.data)  # ← временная строка
         assert response.status_code == 201
         assert set(response.data) == RECIPE_FIELDS
         assert response.data['author']['id'] == user.id

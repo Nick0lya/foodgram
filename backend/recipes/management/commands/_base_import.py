@@ -31,7 +31,7 @@ class BaseImportCommand(BaseCommand):
 
     def handle(self, *args, **options):
         """Читает JSON и создаёт/обновляет объекты модели."""
-        file_path = settings.BASE_DIR / options['file']
+        file_path = settings.BASE_DIR.parent / options['file']
         try:
             if options['clear']:
                 deleted_count, _ = (
