@@ -1,10 +1,11 @@
-"""View-классы API приложения recipes.
+"""View-классы API приложения api.
 
 Содержит ViewSet'ы для тегов, ингредиентов и рецептов,
 а также кастомные actions для избранного, списка покупок
 и коротких ссылок.
 """
 
+from django.db.models import Prefetch
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
@@ -26,11 +27,11 @@ from .pagination import RecipePagination
 from .permissions import IsAuthorOrReadOnly
 from .serializers import (
     AvatarSerializer,
-    CustomUserSerializer,
-    SubscribeSerializer,
+    UserWithSubscriptionSerializer,
+    SubscribedAuthorSerializer,
     IngredientSerializer,
     RecipeCreateUpdateSerializer,
-    RecipeSerializer,
+    RecipeReadSerializer,
     ShortRecipeSerializer,
     TagSerializer,
 )
@@ -110,7 +111,7 @@ class CustomUserViewSet(UserViewSet):
                     {'errors': 'Вы уже подписаны на этого автора'},
                     status=status.HTTP_400_BAD_REQUEST,
                 )
-            serializer = SubscribeSerializer(
+            serializer = SubscribedAuthorSerializer(
                 author,
                 context={'request': request},
             )
@@ -141,7 +142,7 @@ class CustomUserViewSet(UserViewSet):
         ).select_related('author')
         authors = [follow.author for follow in follows]
         page = self.paginate_queryset(authors)
-        serializer = SubscribeSerializer(
+        serializer = SubscribedAuthorSerializer(
             page,
             many=True,
             context={'request': request},
@@ -201,16 +202,22 @@ class RecipeViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         """Оптимизация запросов и удаление дубликатов."""
-        queryset = super().get_queryset()
+        # queryset = super().get_queryset()
         # distinct() для избежания дубликатов при фильтрации
         # по ManyToMany
+        queryset = Recipe.objects.prefetch_related(
+        Prefetch('recipe_ingredients', queryset=(
+                RecipeIngredient.objects.select_related('ingredient')),
+            ),
+            'tags',
+         ).select_related('author')
         return queryset.distinct()
 
     def get_serializer_class(self):
         """Выбор сериализатора в зависимости от действия."""
         if self.action in ('create', 'partial_update', 'update'):
             return RecipeCreateUpdateSerializer
-        return RecipeSerializer
+        return RecipeReadSerializer
 
     def perform_create(self, serializer):
         """Автоматическое добавление автора при создании."""
@@ -220,7 +227,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
 
     def _return_full_recipe(self, recipe, status_code):
         """Возвращает полный объект рецепта через RecipeSerializer."""
-        full_serializer = RecipeSerializer(
+        full_serializer = RecipeReadSerializer(
             recipe,
             context={'request': self.request},
         )

@@ -82,21 +82,69 @@ class CookingTimeFilter(admin.SimpleListFilter):
         return queryset
 
 
+class HasRelatedObjectsFilter(admin.SimpleListFilter):
+    """Базовый фильтр: есть ли связанные объекты."""
+
+    related_field = None
+    yes_label = None
+    no_label = None
+
+    def lookups(self, request, model_admin):
+        return [('yes', self.yes_label), ('no', self.no_label),]
+
+    def queryset(self, request, queryset):
+        if self.value() == 'yes':
+            return queryset.filter(
+                **{f'{self.related_field}__isnull': False}
+            ).distinct()
+        if self.value() == 'no':
+            return queryset.filter(**{f'{self.related_field}__isnull': True})
+        return queryset
+
+
+class HasRecipesFilter(HasRelatedObjectsFilter):
+    """Фильтр пользователей: есть ли рецепты."""
+
+    title = 'Рецепты'
+    parameter_name = 'has_recipes'
+    related_field = 'recipes'
+    yes_label = 'Есть рецепты'
+    no_label = 'Нет рецептов'
+
+
+class HasSubscriptionsFilter(HasRelatedObjectsFilter):
+    """Фильтр пользователей: есть ли подписки."""
+
+    title = 'Подписки'
+    parameter_name = 'has_subscriptions'
+    # related_field = 'follower'
+    related_field = 'subscriptions'
+    yes_label = 'Есть подписки'
+    no_label = 'Нет подписок'
+
+
+class HasFollowersFilter(HasRelatedObjectsFilter):
+    """Фильтр пользователей: есть ли подписчики."""
+
+    title = 'Подписчики'
+    parameter_name = 'has_followers'
+    # related_field = 'following'
+    related_field = 'author_fans'
+    yes_label = 'Есть подписчики'
+    no_label = 'Нет подписчиков'
+
+
 @admin.register(User)
 class UserAdmin(BaseUserAdmin):
     """Настройка админки для кастомной модели пользователя."""
 
-    list_display = (
-        'username',
-        'email',
-        'first_name',
-        'last_name',
-        'recipes_count',
-        'followers_count',
-        'is_staff',
+    list_display = ('id', 'username', 'first_name', 'last_name', 'email',
+        'avatar_preview', 'recipes_count', 'subscriptions_count',
+        'followers_count', 'is_staff',
     )
     search_fields = ('email', 'username')
-    list_filter = ('is_staff', 'is_superuser', 'is_active')
+    list_filter = ('is_staff', 'is_superuser', 'is_active',
+        HasRecipesFilter, HasSubscriptionsFilter, HasFollowersFilter,)
     ordering = ('-date_joined',)
 
     fieldsets = (
@@ -104,12 +152,7 @@ class UserAdmin(BaseUserAdmin):
         (
             'Персональная информация',
             {
-                'fields': (
-                    'username',
-                    'first_name',
-                    'last_name',
-                    'avatar',
-                ),
+                'fields': ('username', 'first_name', 'last_name', 'avatar',),
             },
         ),
         (
@@ -148,37 +191,45 @@ class UserAdmin(BaseUserAdmin):
     )
 
     def get_queryset(self, request):
-        """Аннотация для подсчёта рецептов и подписчиков."""
+        """Аннотация для подсчёта рецептов, подписок и подписчиков."""
         queryset = super().get_queryset(request)
         return queryset.annotate(
-            recipes_count_annotated=Count(
-                'recipes', distinct=True
-            ),
-            followers_count_annotated=Count(
-                'following', distinct=True
-            ),
+            recipes_count_annotated=Count('recipes', distinct=True),
+            subscriptions_count_annotated=Count('follower', distinct=True),
+            followers_count_annotated=Count('following', distinct=True),
         )
 
-    @admin.display(
-        description='Рецептов',
-        ordering='recipes_count_annotated',
-    )
-    def recipes_count(self, obj):
-        return obj.recipes_count_annotated
+    @admin.display(description='Рецептов', ordering='recipes_count_annotated',)
+    def recipes_count(self, user):
+        return user.recipes_count_annotated
 
-    @admin.display(
-        description='Подписчиков',
-        ordering='followers_count_annotated',
-    )
-    def followers_count(self, obj):
-        return obj.followers_count_annotated
+    @admin.display(description='Подписок',
+                   ordering='subscriptions_count_annotated',)
+    def subscriptions_count(self, user):
+        return user.subscriptions_count_annotated
+    
+    @admin.display(description='Подписчиков',
+                   ordering='followers_count_annotated',)
+    def followers_count(self, user):
+        return user.followers_count_annotated
 
+    @admin.display(description='Аватар')
+    @mark_safe
+    def avatar_preview(self, user):
+        """Миниатюра аватара пользователя."""
+        if not user.avatar:
+            return '—'
+        return (
+            f'<img src="{user.avatar.url}" '
+            f'style="max-height: 60px; max-width: 60px; '
+            f'border-radius: 50%;" alt="{user.username}">'
+        )
 
 @admin.register(Follow)
 class FollowAdmin(admin.ModelAdmin):
     """Админка для модели Follow (подписки)."""
 
-    list_display = ('user', 'author')
+    list_display = ('id', 'user', 'author')
     search_fields = ('user__username', 'author__username')
     list_filter = ('author',)
 

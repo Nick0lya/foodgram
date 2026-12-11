@@ -1,57 +1,17 @@
 """Модели приложения recipes.
 
-Содержит модели Tag, Ingredient, Recipe, RecipeIngredient,
-Favorite, ShoppingList и Follow.
+Содержит модели User, Follow, Tag, Ingredient, Recipe, RecipeIngredient,
+UserRecipeBase, Favorite и ShoppingList.
 """
 
-from django.contrib.auth.models import AbstractUser, BaseUserManager
+from django.contrib.auth.models import AbstractUser  # BaseUserManager
 from django.contrib.auth.validators import UnicodeUsernameValidator
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 
 
 MIN_COOKING_TIME = 1
 MIN_INGREDIENT_AMOUNT = 1
-
-
-class UserManager(BaseUserManager):
-    """Менеджер кастомной модели пользователя."""
-
-    use_in_migrations = True
-
-    def _create_user(self, email, password, **extra_fields):
-        if not email:
-            raise ValueError('Поле email обязательно.')
-        if not extra_fields.get('username'):
-            raise ValueError('Поле username обязательно.')
-        email = self.normalize_email(email)
-        user = self.model(email=email, **extra_fields)
-        user.set_password(password)
-        user.save(using=self._db)
-        return user
-
-    def create_user(
-        self, email, password=None, **extra_fields
-    ):
-        extra_fields.setdefault('is_staff', False)
-        extra_fields.setdefault('is_superuser', False)
-        return self._create_user(
-            email, password, **extra_fields
-        )
-
-    def create_superuser(
-        self, email, password=None, **extra_fields
-    ):
-        extra_fields.setdefault('is_staff', True)
-        extra_fields.setdefault('is_superuser', True)
-        if extra_fields.get('is_staff') is not True:
-            raise ValueError('is_staff должен быть True.')
-        if extra_fields.get('is_superuser') is not True:
-            raise ValueError('is_superuser должен быть True.')
-        return self._create_user(
-            email, password, **extra_fields
-        )
-
 
 class User(AbstractUser):
     """Кастомная модель пользователя.
@@ -64,7 +24,13 @@ class User(AbstractUser):
         'Никнейм',
         unique=True,
         max_length=150,
-        validators=[UnicodeUsernameValidator()],
+        validators=[
+            RegexValidator(
+                regex=r'^[a-zA-Z0-9.@+-]+$',
+                message=('Никнейм может содержать только'
+                         'латинские буквы, цифры и символы @/./+/-/_'),
+            ),
+        ]
     )
     first_name = models.CharField('Имя', max_length=150)
     last_name = models.CharField('Фамилия', max_length=150)
@@ -76,12 +42,17 @@ class User(AbstractUser):
         null=True,
         default='users/avatars/default.jpg',
     )
-    objects = UserManager()
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username', 'first_name', 'last_name']
 
-    # objects = UserManager()
+    def save(self, *args, **kwargs):
+        """Проверка обязательных полей перед сохранением."""
+        if not self.email:
+            raise ValueError('Поле email обязательно.')
+        if not self.username:
+            raise ValueError('Поле username обязательно.')
+        super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = 'Пользователь'
@@ -98,13 +69,13 @@ class Follow(models.Model):
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        related_name='follower',
+        related_name='subscriptions',  # вернет все подписки пользователя
         verbose_name='Подписчик',
     )
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        related_name='following',
+        related_name='author_fans',  # вернет всех подписчиков автора
         verbose_name='Автор',
     )
 
@@ -139,7 +110,6 @@ class Tag(models.Model):
     # должен быть понятен человеку, а не только машине. Его могут использовать
     # не только в URL, но и, например, в запросах к базе данных (на уровне API)
     # вместо числового ID. 
-    # popularity = models.PositiveIntegerField(default=0, db_index=True)
 
     class Meta:
         verbose_name = 'Метка'
@@ -168,7 +138,6 @@ class Ingredient(models.Model):
                 name='unique_ingredient',
             ),
         ]
-        # indexes = [models.Index(fields=['name']),]
 
     def __str__(self):
         return f'{self.name[:20]} ({self.measurement_unit})'
@@ -180,7 +149,6 @@ class Recipe(models.Model):
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        # related_name='recipes',
         verbose_name='Автор рецепта',
     )
     name = models.CharField('Название рецепта', max_length=256)
@@ -191,27 +159,17 @@ class Recipe(models.Model):
     ingredients = models.ManyToManyField(
         Ingredient,
         through='RecipeIngredient',
-        # related_name='recipes',
         verbose_name='Ингредиенты',
     )
     tags = models.ManyToManyField(
         Tag,
-        # related_name='recipes',
         verbose_name='Теги',
     )
     cooking_time = models.PositiveIntegerField(
         'Время приготовления (в мин.)',
         validators=[MinValueValidator(MIN_COOKING_TIME,)]
     )
-                # 1,
-                # message='Время приготовления должно быть больше 0',
-            # ),
-            # MaxValueValidator(
-            #     259200,
-            #     message='Время приготовления не может превышать 180 дней',
-            # ),
-        # ],
-    # )
+
     pub_date = models.DateTimeField('Дата публикации', auto_now_add=True)
 
     class Meta:
@@ -219,12 +177,6 @@ class Recipe(models.Model):
         verbose_name_plural = 'Рецепты'
         ordering = ('-pub_date', 'name')
         default_related_name = 'recipes'
-        # constraints = [
-        #     models.UniqueConstraint(
-        #         fields=['name', 'author'],
-        #         name='unique_recipe_name_author',
-        #     ),
-        # ]
 
     def __str__(self):
         return self.name[:50]
@@ -236,29 +188,18 @@ class RecipeIngredient(models.Model):
     recipe = models.ForeignKey(
         Recipe,
         on_delete=models.CASCADE,
-        # related_name='recipe_ingredients',
         verbose_name='Рецепт',
     )
     ingredient = models.ForeignKey(
         Ingredient,
         on_delete=models.CASCADE,
-        # related_name='recipe_ingredients',
         verbose_name='Ингредиент',
     )
-    # amount = models.DecimalField(
-    #     'Количество',
-    #     max_digits=10,
-    #     decimal_places=2,
+
     amount = models.PositiveIntegerField(
         'Количество',
         validators=[MinValueValidator(MIN_INGREDIENT_AMOUNT,)],
     )
-    #         MinValueValidator(
-    #             0.1,
-    #             message='Количество должно быть больше 0',
-    #         ),
-    #     ],
-    # )
 
     class Meta:
         verbose_name = 'Ингредиент в рецепте'
@@ -276,68 +217,6 @@ class RecipeIngredient(models.Model):
             f'{self.ingredient.name[:20]} - '
             f'{self.amount} {self.ingredient.measurement_unit}'
         )
-
-
-# class Favorite(models.Model):
-#     """Модель избранного."""
-
-#     user = models.ForeignKey(
-#         User,
-#         on_delete=models.CASCADE,
-#         # related_name='favorites',
-#         verbose_name='Пользователь',
-#     )
-#     recipe = models.ForeignKey(
-#         Recipe,
-#         on_delete=models.CASCADE,
-#         # related_name='favorites',
-#         verbose_name='Рецепт',
-#     )
-
-#     class Meta:
-#         verbose_name = 'Избранное'
-#         verbose_name_plural = 'Избранное'
-#         constraints = [
-#             models.UniqueConstraint(
-#                 fields=['user', 'recipe'],
-#                 name='unique_favorite',
-#             ),
-#         ]
-#         default_related_name = 'favorites'
-
-#     def __str__(self):
-#         return f'{self.user.username[:20]} - {self.recipe.name[:50]}'
-
-
-# class ShoppingList(models.Model):
-#     """Модель списка покупок."""
-
-#     user = models.ForeignKey(
-#         User,
-#         on_delete=models.CASCADE,
-#         # related_name='purchases',
-#         verbose_name='Пользователь',
-#     )
-#     recipe = models.ForeignKey(
-#         Recipe,
-#         on_delete=models.CASCADE,
-#         # related_name='shopping_list',
-#         verbose_name='Рецепт',
-#     )
-
-#     class Meta:
-#         verbose_name = 'Список покупок'
-#         verbose_name_plural = 'Списки покупок'
-#         constraints = [
-#             models.UniqueConstraint(
-#                 fields=['user', 'recipe'],
-#                 name='unique_shopping_list',
-#             ),
-#         ]
-#         default_related_name = 'purchases'
-
-#     def __str__(self):
-#         return f'{self.user.username[:20]} - {self.recipe.name[:50]}'
 
 
 class UserRecipeBase(models.Model):

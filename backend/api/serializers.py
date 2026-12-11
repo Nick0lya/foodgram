@@ -1,31 +1,24 @@
-"""Сериализаторы для моделей приложения recipes."""
+"""Сериализаторы для моделей проекта."""
 
 from rest_framework import serializers
 
 from djoser.serializers import UserCreateSerializer, UserSerializer
-
+from drf_extra_fields.fields import Base64ImageField
 # from users.fields import Base64ImageField
 # from backend.users.serializers import CustomUserSerializer
-from .fields import Base64ImageField
-
+# from .fields import Base64ImageField
 
 from recipes.models import (Favorite, Follow, Ingredient, Recipe,
                             RecipeIngredient, ShoppingList, Tag, User,)
 
 
-class CustomUserCreateSerializer(UserCreateSerializer):
-    """Сериализатор для создания пользователя."""
+# class CustomUserCreateSerializer(UserCreateSerializer):
+#     """Сериализатор для создания пользователя."""
 
-    class Meta(UserCreateSerializer.Meta):
-        model = User
-        fields = (
-            'id',
-            'email',
-            'username',
-            'first_name',
-            'last_name',
-            'password',
-        )
+#     class Meta(UserCreateSerializer.Meta):
+#         model = User
+#         fields = ('id', 'email', 'username', 'first_name', 'last_name',
+#             'password',)
 
 
 # class CustomUserSerializer(UserSerializer):
@@ -56,79 +49,114 @@ class CustomUserCreateSerializer(UserCreateSerializer):
     #     ).exists()
 
 
-class CustomUserSerializer(serializers.ModelSerializer):
+class UserWithSubscriptionSerializer(UserSerializer):
     """Сериализатор пользователя для отображения в рецептах."""
 
     is_subscribed = serializers.SerializerMethodField()
 
-    class Meta:
+    class Meta(UserSerializer.Meta):
         model = User
-        fields = (
-            'email',
-            'id',
-            'username',
-            'first_name',
-            'last_name',
-            'is_subscribed',
-            'avatar',
-        )
+        # fields = ('email', 'id', 'username', 'first_name', 'last_name',
+            # 'is_subscribed', 'avatar',)
+        fields = UserSerializer.Meta.fields + ('is_subscribed', 'avatar',)
+        read_only_fields = fields
 
-    def get_is_subscribed(self, obj):
+    def get_is_subscribed(self, author):
         """Проверка, подписан ли текущий пользователь на автора."""
         request = self.context.get('request')
-        if not request or request.user.is_anonymous:
-            return False
-        return Follow.objects.filter(
-            user=request.user,
-            author=obj,
-        ).exists()
-
-
-class SubscribeSerializer(serializers.ModelSerializer):
-    """Сериализатор для отображения подписок с рецептами автора."""
-
-    recipes = serializers.SerializerMethodField()
-    recipes_count = serializers.SerializerMethodField()
-    is_subscribed = serializers.SerializerMethodField()
-
-    class Meta:
-        model = User
-        fields = (
-            'email',
-            'id',
-            'username',
-            'first_name',
-            'last_name',
-            'is_subscribed',
-            'recipes',
-            'recipes_count',
-            'avatar',
+        # if not request or request.user.is_anonymous:
+        #     return False
+        # return Follow.objects.filter(
+        #     user=request.user,
+        #     author=author,
+        # ).exists()
+        return(
+            request is not None
+            and not request.user.is_anonymous
+            and Follow.objects.filter(
+                user=request.user,
+                author=author,
+            ).exists()
         )
 
-    def get_is_subscribed(self, obj):
-        """В списке подписок всегда возвращает True."""
-        return True
 
-    def get_recipes(self, obj):
-        """Получает рецепты автора с учётом параметра recipes_limit."""
-        # from recipes.serializers import ShortRecipeSerializer
+# class SubscribeSerializer(serializers.ModelSerializer):
+#     """Сериализатор для отображения подписок с рецептами автора."""
+
+#     recipes = serializers.SerializerMethodField()
+#     recipes_count = serializers.SerializerMethodField()
+#     is_subscribed = serializers.SerializerMethodField()
+
+#     class Meta:
+#         model = User
+#         fields = (
+#             'email',
+#             'id',
+#             'username',
+#             'first_name',
+#             'last_name',
+#             'is_subscribed',
+#             'recipes',
+#             'recipes_count',
+#             'avatar',
+#         )
+
+#     def get_is_subscribed(self, obj):
+#         """В списке подписок всегда возвращает True."""
+#         return True
+
+#     def get_recipes(self, obj):
+#         """Получает рецепты автора с учётом параметра recipes_limit."""
+#         # from recipes.serializers import ShortRecipeSerializer
+#         from api.serializers import ShortRecipeSerializer
+
+#         request = self.context.get('request')
+#         recipes_limit = None
+#         if request:
+#             recipes_limit = request.query_params.get('recipes_limit')
+#         queryset = obj.recipes.all()
+#         if recipes_limit:
+#             try:
+#                 queryset = queryset[:int(recipes_limit)]
+#             except ValueError:
+#                 pass
+#         return ShortRecipeSerializer(queryset, many=True).data
+
+#     def get_recipes_count(self, obj):
+#         """Возвращает количество рецептов автора."""
+#         return obj.recipes.count()
+
+class SubscribedAuthorSerializer(UserWithSubscriptionSerializer):
+    """Сериализатор автора в списке подписок с его рецептами."""
+
+    recipes = serializers.SerializerMethodField()
+    recipes_count = serializers.IntegerField(
+        source='recipes.count',
+        read_only=True,
+    )
+
+    class Meta(UserWithSubscriptionSerializer.Meta):
+        fields = (
+                    UserWithSubscriptionSerializer.Meta.fields
+                    + ('recipes', 'recipes_count')
+                )
+        read_only_fields = fields
+
+    def get_recipes(self, author):
+        """Получает рецепты автора с учетом параметра recipes_limit."""
         from api.serializers import ShortRecipeSerializer
 
         request = self.context.get('request')
         recipes_limit = None
         if request:
             recipes_limit = request.query_params.get('recipes_limit')
-        queryset = obj.recipes.all()
+        queryset = author.recipes.all()
         if recipes_limit:
             try:
                 queryset = queryset[:int(recipes_limit)]
             except ValueError:
                 pass
         return ShortRecipeSerializer(queryset, many=True).data
-
-    def get_recipes_count(self, obj):
-        """Возвращает количество рецептов автора."""
-        return obj.recipes.count()
 
 
 class AvatarSerializer(serializers.Serializer):
@@ -153,7 +181,8 @@ class IngredientSerializer(serializers.ModelSerializer):
         fields = ('id', 'name', 'measurement_unit')
 
 
-class RecipeIngredientSerializer(serializers.ModelSerializer):
+# class RecipeIngredientSerializer(serializers.ModelSerializer):
+class IngredientInRecipeSerializer(serializers.ModelSerializer):
     """Сериализатор для ингредиентов, вложенных в рецепт."""
 
     id = serializers.IntegerField(source='ingredient.id')
@@ -163,26 +192,32 @@ class RecipeIngredientSerializer(serializers.ModelSerializer):
     measurement_unit = serializers.CharField(
         source='ingredient.measurement_unit', read_only=True
     )
-    amount = serializers.DecimalField(
-        max_digits=10,
-        decimal_places=2,
-        coerce_to_string=False,
-    )
+    # amount = serializers.DecimalField(
+    #     max_digits=10,
+    #     decimal_places=2,
+    #     coerce_to_string=False,
+    # )
 
     class Meta:
         model = RecipeIngredient
         fields = ('id', 'name', 'measurement_unit', 'amount')
+        read_only_fields = fields
 
 
-class RecipeSerializer(serializers.ModelSerializer):
+class RecipeReadSerializer(serializers.ModelSerializer):
     """Сериализатор для чтения рецептов."""
 
     tags = TagSerializer(many=True, read_only=True)
-    author = CustomUserSerializer(read_only=True)
-    ingredients = serializers.SerializerMethodField()
+    author = UserWithSubscriptionSerializer(read_only=True)
+    # ingredients = serializers.SerializerMethodField()
+    ingredients = IngredientInRecipeSerializer(
+        source='recipe_ingredients',
+        many=True,
+        read_only=True,
+    )
     is_favorited = serializers.SerializerMethodField()
     is_in_shopping_cart = serializers.SerializerMethodField()
-    image = Base64ImageField(required=True, allow_null=True)
+    # image = Base64ImageField(required=True, allow_null=True)
 
     class Meta:
         model = Recipe
@@ -198,29 +233,43 @@ class RecipeSerializer(serializers.ModelSerializer):
             'text',
             'cooking_time',
         )
+        read_only_fields = fields
 
-    def get_ingredients(self, recipe):
-        """Возвращает список ингредиентов рецепта."""
-        recipe_ingredients = recipe.recipe_ingredients.select_related(
-            'ingredient'
+    # def get_ingredients(self, recipe):
+    #     """Возвращает список ингредиентов рецепта."""
+    #     recipe_ingredients = recipe.recipe_ingredients.select_related(
+    #         'ingredient'
+    #     )
+    #     return IngredientInRecipeSerializer(
+    #         recipe_ingredients, many=True
+    #     ).data
+
+    def _is_in_user_collection(self, recipe, collection):
+        """Проверяет, есть ли рецепт в коллекции пользователя."""
+        request = self.context.get('request')
+        return bool(
+            request is not None
+            and not request.user.is_anonymous
+            and getattr(recipe, collection).filter(
+                user=request.user
+            ).exists()
         )
-        return RecipeIngredientSerializer(
-            recipe_ingredients, many=True
-        ).data
 
     def get_is_favorited(self, recipe):
         """Проверяет, находится ли рецепт в избранном."""
-        request = self.context.get('request')
-        if not request or request.user.is_anonymous:
-            return False
-        return recipe.favorites.filter(user=request.user).exists()
+        # request = self.context.get('request')
+        # if not request or request.user.is_anonymous:
+        #     return False
+        # return recipe.favorites.filter(user=request.user).exists()
+        return self._is_in_user_collection(recipe, 'favorites')
 
     def get_is_in_shopping_cart(self, recipe):
         """Проверяет, находится ли рецепт в списке покупок."""
-        request = self.context.get('request')
-        if not request or request.user.is_anonymous:
-            return False
-        return recipe.purchases.filter(user=request.user).exists()
+        # request = self.context.get('request')
+        # if not request or request.user.is_anonymous:
+        #     return False
+        # return recipe.purchases.filter(user=request.user).exists()
+        return self._is_in_user_collection(recipe, 'purchases')
 
 
 class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
