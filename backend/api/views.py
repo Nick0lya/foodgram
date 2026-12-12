@@ -13,6 +13,7 @@ from djoser.views import UserViewSet
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import (
     AllowAny,
     IsAuthenticated,
@@ -96,6 +97,7 @@ class ExtendedUserViewSet(UserViewSet):
             permission_classes=(IsAuthenticated,),
             url_path='me/avatar',
         )
+
     def avatar(self, request):
         """Установка и удаление аватара текущего пользователя."""
         if request.method == 'DELETE':
@@ -129,43 +131,85 @@ class ExtendedUserViewSet(UserViewSet):
         methods=('POST', 'DELETE'),
         permission_classes=(IsAuthenticated,),
     )
-    def subscribe(self, request, **kwargs):
+    # def subscribe(self, request, **kwargs):
+    #     """Подписка на автора и отписка от него."""
+    #     author_id = kwargs.get('pk') or kwargs.get('id')
+    #     author = get_object_or_404(User, pk=author_id)
+    #     if request.method == 'POST':
+    #         if author == request.user:
+    #             return Response(
+    #                 {'errors': 'Нельзя подписаться на самого себя'},
+    #                 status=status.HTTP_400_BAD_REQUEST,
+    #             )
+    #         _, created = Follow.objects.get_or_create(
+    #             user=request.user,
+    #             author=author,
+    #         )
+    #         if not created:
+    #             return Response(
+    #                 {'errors': 'Вы уже подписаны на этого автора'},
+    #                 status=status.HTTP_400_BAD_REQUEST,
+    #             )
+    #         serializer = SubscribedAuthorSerializer(
+    #             author,
+    #             context={'request': request},
+    #         )
+    #         return Response(
+    #             serializer.data, status=status.HTTP_201_CREATED
+    #         )
+    #     follow_item = Follow.objects.filter(
+    #         user=request.user,
+    #         author=author,
+    #     ).first()
+    #     if not follow_item:
+    #         return Response(
+    #             {'errors': 'Вы не подписаны на этого автора'},
+    #             status=status.HTTP_400_BAD_REQUEST,
+    #         )
+    #     follow_item.delete()
+    #     return Response(status=status.HTTP_204_NO_CONTENT)
+
+    @action(
+        detail=True,
+        methods=('POST', 'DELETE'),
+        permission_classes=(IsAuthenticated,),
+    )
+    def subscribe(self, request, id=None):
         """Подписка на автора и отписка от него."""
-        author_id = kwargs.get('pk') or kwargs.get('id')
-        author = get_object_or_404(User, pk=author_id)
-        if request.method == 'POST':
-            if author == request.user:
-                return Response(
-                    {'errors': 'Нельзя подписаться на самого себя'},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-            _, created = Follow.objects.get_or_create(
+        if request.method == 'DELETE':
+            deleted, _ = Follow.objects.filter(
                 user=request.user,
-                author=author,
-            )
-            if not created:
-                return Response(
-                    {'errors': 'Вы уже подписаны на этого автора'},
-                    status=status.HTTP_400_BAD_REQUEST,
+                author_id=id,
+            ).delete()
+            if not deleted:
+                raise ValidationError(
+                    {'errors': 'Вы не подписаны на этого автора'}
                 )
-            serializer = SubscribedAuthorSerializer(
-                author,
-                context={'request': request},
+            return Response(status=status.HTTP_204_NO_CONTENT)
+
+        # POST — подписка, здесь объект автора нужен
+        author = self.get_object()
+        if author == request.user:
+            raise ValidationError(
+                {'errors': 'Нельзя подписаться на самого себя'}
             )
-            return Response(
-                serializer.data, status=status.HTTP_201_CREATED
-            )
-        follow_item = Follow.objects.filter(
+        _, created = Follow.objects.get_or_create(
             user=request.user,
             author=author,
-        ).first()
-        if not follow_item:
-            return Response(
-                {'errors': 'Вы не подписаны на этого автора'},
-                status=status.HTTP_400_BAD_REQUEST,
+        )
+        if not created:
+            raise ValidationError(
+                {'errors': (
+                    f'Вы уже подписаны на автора {author.username}'
+                )}
             )
-        follow_item.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        serializer = SubscribedAuthorSerializer(
+            author,
+            context={'request': request},
+        )
+        return Response(
+            serializer.data, status=status.HTTP_201_CREATED
+        )
 
     @action(
         detail=False,
@@ -174,9 +218,10 @@ class ExtendedUserViewSet(UserViewSet):
     )
     def subscriptions(self, request):
         """Список подписок текущего пользователя."""
-        follows = Follow.objects.filter(
-            user=request.user,
-        ).select_related('author')
+        # follows = Follow.objects.filter(
+        #     user=request.user,
+        # ).select_related('author')
+        follows = (request.user.subscriptions.select_related('author'))
         authors = [follow.author for follow in follows]
         page = self.paginate_queryset(authors)
         serializer = SubscribedAuthorSerializer(
