@@ -251,16 +251,16 @@ class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
     filter_backends = (DjangoFilterBackend,)
     filterset_class = IngredientFilter
 
-    def get_queryset(self):
-        """Фильтрация ингредиентов по началу названия."""
-        queryset = Ingredient.objects.all()
-        query = (
-            self.request.query_params.get('name')
-            or self.request.query_params.get('search')
-        )
-        if query:
-            queryset = queryset.filter(name__istartswith=query)
-        return queryset
+    # def get_queryset(self):
+    #     """Фильтрация ингредиентов по началу названия."""
+    #     queryset = Ingredient.objects.all()
+    #     query = (
+    #         self.request.query_params.get('name')
+    #         or self.request.query_params.get('search')
+    #     )
+    #     if query:
+    #         queryset = queryset.filter(name__istartswith=query)
+    #     return queryset
 
 
 class RecipeViewSet(viewsets.ModelViewSet):
@@ -270,7 +270,18 @@ class RecipeViewSet(viewsets.ModelViewSet):
     и получение короткой ссылки.
     """
 
-    queryset = Recipe.objects.all()
+    # queryset = Recipe.objects.all()
+    queryset = Recipe.objects.prefetch_related(
+        Prefetch(
+            'recipe_ingredients',
+            queryset=(
+                RecipeIngredient.objects.select_related(
+                    'ingredient'
+                )
+            ),
+        ),
+        'tags',
+    ).select_related('author')
     permission_classes = (
         IsAuthenticatedOrReadOnly,
         IsAuthorOrReadOnly,
@@ -279,15 +290,15 @@ class RecipeViewSet(viewsets.ModelViewSet):
     filterset_class = RecipeFilter
     pagination_class = RecipePagination
 
-    def get_queryset(self):
-        """Оптимизация запросов и удаление дубликатов."""
-        queryset = Recipe.objects.prefetch_related(
-        Prefetch('recipe_ingredients', queryset=(
-                RecipeIngredient.objects.select_related('ingredient')),
-            ),
-            'tags',
-         ).select_related('author')
-        return queryset.distinct()
+    # def get_queryset(self):
+    #     """Оптимизация запросов и удаление дубликатов."""
+    #     queryset = Recipe.objects.prefetch_related(
+    #     Prefetch('recipe_ingredients', queryset=(
+    #             RecipeIngredient.objects.select_related('ingredient')),
+    #         ),
+    #         'tags',
+    #      ).select_related('author')
+    #     return queryset.distinct()
 
     def get_serializer_class(self):
         """Выбор сериализатора в зависимости от действия."""
@@ -299,48 +310,102 @@ class RecipeViewSet(viewsets.ModelViewSet):
         """Автоматическое добавление автора при создании."""
         serializer.save(author=self.request.user)
 
-    def _return_full_recipe(self, recipe, status_code):
-        """Возвращает полный объект рецепта через RecipeSerializer."""
-        full_serializer = RecipeReadSerializer(
-            recipe,
-            context={'request': self.request},
-        )
-        return Response(full_serializer.data, status=status_code)
+    # def _return_full_recipe(self, recipe, status_code):
+    #     """Возвращает полный объект рецепта через RecipeSerializer."""
+    #     full_serializer = RecipeReadSerializer(
+    #         recipe,
+    #         context={'request': self.request},
+    #     )
+    #     return Response(full_serializer.data, status=status_code)
 
-    def _check_author_or_admin(self, recipe, request):
-        """Проверка прав на изменение рецепта.
+    # def _check_author_or_admin(self, recipe, request):
+    #     """Проверка прав на изменение рецепта.
 
-        Возвращает Response с ошибкой 403, если пользователь
-        не является автором или администратором.
-        Возвращает None, если права есть.
-        """
-        if (
-            recipe.author != request.user
-            and not request.user.is_staff
-        ):
-            return Response(
-                {'errors': 'Вы не являетесь автором этого рецепта'},
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        return None
+    #     Возвращает Response с ошибкой 403, если пользователь
+    #     не является автором или администратором.
+    #     Возвращает None, если права есть.
+    #     """
+    #     if (
+    #         recipe.author != request.user
+    #         and not request.user.is_staff
+    #     ):
+    #         return Response(
+    #             {'errors': 'Вы не являетесь автором этого рецепта'},
+    #             status=status.HTTP_403_FORBIDDEN,
+    #         )
+    #     return None
+
+    # def create(self, request, *args, **kwargs):
+    #     """Создание рецепта с возвратом полного объекта."""
+    #     serializer = self.get_serializer(data=request.data)
+    #     serializer.is_valid(raise_exception=True)
+    #     self.perform_create(serializer)
+    #     return self._return_full_recipe(
+    #         serializer.instance,
+    #         status.HTTP_201_CREATED,
+    #     )
+
+    # def update(self, request, *args, **kwargs):
+    #     """Полное обновление рецепта с проверкой прав."""
+    #     partial = kwargs.pop('partial', False)
+    #     instance = self.get_object()
+    #     error_response = self._check_author_or_admin(instance, request)
+    #     if error_response:
+    #         return error_response
+    #     serializer = self.get_serializer(
+    #         instance,
+    #         data=request.data,
+    #         partial=partial,
+    #     )
+    #     serializer.is_valid(raise_exception=True)
+    #     self.perform_update(serializer)
+    #     return self._return_full_recipe(
+    #         instance, status.HTTP_200_OK
+    #     )
 
     def create(self, request, *args, **kwargs):
         """Создание рецепта с возвратом полного объекта."""
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         self.perform_create(serializer)
-        return self._return_full_recipe(
+        read_serializer = RecipeReadSerializer(
             serializer.instance,
-            status.HTTP_201_CREATED,
+            context={'request': request},
+        )
+        return Response(
+            read_serializer.data,
+            status=status.HTTP_201_CREATED,
         )
 
+    # def update(self, request, *args, **kwargs):
+    #     """Полное обновление рецепта с проверкой прав."""
+    #     partial = kwargs.pop('partial', False)
+    #     instance = self.get_object()
+    #     error_response = self._check_author_or_admin(
+    #         instance, request
+    #     )
+    #     if error_response:
+    #         return error_response
+    #     serializer = self.get_serializer(
+    #         instance,
+    #         data=request.data,
+    #         partial=partial,
+    #     )
+    #     serializer.is_valid(raise_exception=True)
+    #     self.perform_update(serializer)
+    #     read_serializer = RecipeReadSerializer(
+    #         instance,
+    #         context={'request': request},
+    #     )
+    #     return Response(
+    #         read_serializer.data,
+    #         status=status.HTTP_200_OK,
+    #     )
+
     def update(self, request, *args, **kwargs):
-        """Полное обновление рецепта с проверкой прав."""
+        """Полное обновление рецепта."""
         partial = kwargs.pop('partial', False)
         instance = self.get_object()
-        error_response = self._check_author_or_admin(instance, request)
-        if error_response:
-            return error_response
         serializer = self.get_serializer(
             instance,
             data=request.data,
@@ -348,8 +413,13 @@ class RecipeViewSet(viewsets.ModelViewSet):
         )
         serializer.is_valid(raise_exception=True)
         self.perform_update(serializer)
-        return self._return_full_recipe(
-            instance, status.HTTP_200_OK
+        read_serializer = RecipeReadSerializer(
+            instance,
+            context={'request': request},
+        )
+        return Response(
+            read_serializer.data,
+            status=status.HTTP_200_OK,
         )
 
     def partial_update(self, request, *args, **kwargs):
@@ -357,12 +427,18 @@ class RecipeViewSet(viewsets.ModelViewSet):
         kwargs['partial'] = True
         return self.update(request, *args, **kwargs)
 
+    # def destroy(self, request, *args, **kwargs):
+    #     """Удаление рецепта с проверкой прав."""
+    #     instance = self.get_object()
+    #     error_response = self._check_author_or_admin(instance, request)
+    #     if error_response:
+    #         return error_response
+    #     self.perform_destroy(instance)
+    #     return Response(status=status.HTTP_204_NO_CONTENT)
+
     def destroy(self, request, *args, **kwargs):
-        """Удаление рецепта с проверкой прав."""
+        """Удаление рецепта."""
         instance = self.get_object()
-        error_response = self._check_author_or_admin(instance, request)
-        if error_response:
-            return error_response
         self.perform_destroy(instance)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
