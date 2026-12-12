@@ -34,8 +34,10 @@ from .serializers import (
     ShortRecipeSerializer,
     TagSerializer,
 )
+from .services import build_shopping_list_text
 from recipes.models import (Favorite, Follow, Ingredient, Recipe,
                             RecipeIngredient, ShoppingList, Tag, User)
+
 
 
 class ExtendedUserViewSet(UserViewSet):
@@ -286,43 +288,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
     )
     def download_shopping_cart(self, request):
         """Скачивание списка покупок в виде текстового файла."""
-        shopping_items = (
-            request.user.shopping_list.select_related('recipe')
-        )
-        ingredients_dict = {}
-        for item in shopping_items:
-            recipe_ingredients = (
-                item.recipe.recipe_ingredients.select_related(
-                    'ingredient'
-                )
-            )
-            for recipe_ingredient in recipe_ingredients:
-                ingredient = recipe_ingredient.ingredient
-                key = (
-                    ingredient.name,
-                    ingredient.measurement_unit,
-                )
-                ingredients_dict[key] = (
-                    ingredients_dict.get(key, 0)
-                    + recipe_ingredient.amount
-                )
-
-        # lines = ['Список покупок:', '-' * 40]
-        # for (name, unit), amount in sorted(ingredients_dict.items()):
-        #     lines.append(f'{name} ({unit}) — {amount}')
-        # text = '\n'.join(lines) + '\n'
-
-        # return FileResponse(
-        #     text,
-        #     as_attachment=True,
-        #     filename='shopping_list.txt',
-        #     content_type='text/plain; charset=utf-8',
-        # )
-        lines = ['Список покупок:', '-' * 40]
-        for (name, unit), amount in sorted(ingredients_dict.items()):
-            lines.append(f'{name} ({unit}) — {amount}')
-        text = '\n'.join(lines) + '\n'
-
+        text = build_shopping_list_text(request.user)
         response = FileResponse(
             text,
             as_attachment=True,
