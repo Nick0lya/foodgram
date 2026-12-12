@@ -200,39 +200,100 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ('author',)
 
+    def _check_duplicates(self, items, get_id, get_name, field_name, label):
+        """Проверяет список элементов на дубликаты."""
+        ids = [get_id(item) for item in items]
+        if len(ids) == len(set(ids)):
+            return
+        seen = set()
+        duplicates = set()
+        for item in items:
+            item_id = get_id(item)
+            if item_id in seen:
+                duplicates.add(get_name(item))
+            seen.add(item_id)
+        raise serializers.ValidationError(
+            {field_name: (
+                f'{label} не должны повторяться: '
+                f'{", ".join(sorted(duplicates))}'
+            )}
+        )
 
-    def validate(self, data):
+    def validate(self, recipe_data):
         """Валидация данных рецепта."""
-        tags = data.get('tags')
+        tags = recipe_data.get('tags')
         if not tags:
             raise serializers.ValidationError(
                 {'tags': 'Добавьте хотя бы один тег'}
             )
 
-        tag_ids = [tag.id for tag in tags]
-        if len(tag_ids) != len(set(tag_ids)):
-            raise serializers.ValidationError(
-                {'tags': 'Теги не должны повторяться'}
-            )
-
-        ingredients = data.get('ingredients')
+        ingredients = recipe_data.get('ingredients')
         if not ingredients:
             raise serializers.ValidationError(
                 {'ingredients': 'Добавьте хотя бы один ингредиент'}
             )
 
-        # Проверка дубликатов ингредиентов
-        ingredient_ids = [
-            item['id'].id for item in ingredients
-        ]
-        if len(ingredient_ids) != len(set(ingredient_ids)):
-            raise serializers.ValidationError(
-                {'ingredients': (
-                    'Ингредиенты не должны повторяться'
-                )}
-            )
+        self._check_duplicates(
+            tags,
+            get_id=lambda tag: tag.id,
+            get_name=lambda tag: tag.name,
+            field_name='tags',
+            label='Теги',
+        )
 
-        return data
+        self._check_duplicates(
+            ingredients,
+            get_id=lambda item: item['id'].id,
+            get_name=lambda item: item['id'].name,
+            field_name='ingredients',
+            label='Ингредиенты',
+        )
+
+        # Проверка дубликатов тегов
+        # tag_ids = [tag.id for tag in tags]
+        # if len(tag_ids) != len(set(tag_ids)):
+        #     raise serializers.ValidationError(
+        #         {'tags': 'Теги не должны повторяться'}
+        #     )
+
+        # tag_ids = [tag.id for tag in tags]
+        # if len(tag_ids) != len(set(tag_ids)):
+        #     seen = set()
+        #     duplicates = set()
+        #     for tag in tags:
+        #         if tag.id in seen:
+        #             duplicates.add(tag.name)
+        #         seen.add(tag.id)
+        #     raise serializers.ValidationError(
+        #         {'tags': (
+        #             'Теги не должны повторяться: '
+        #             f'{", ".join(sorted(duplicates))}'
+        #         )}
+        #     )
+
+        # Проверка дубликатов ингредиентов
+        # ingredient_ids = [item['id'].id for item in ingredients]
+        # if len(ingredient_ids) != len(set(ingredient_ids)):
+        #     raise serializers.ValidationError(
+        #         {'ingredients': ('Ингредиенты не должны повторяться')}
+        #     )
+
+        # ingredient_ids = [item['id'].id for item in ingredients]
+        # if len(ingredient_ids) != len(set(ingredient_ids)):
+        #     seen = set()
+        #     duplicates = set()
+        #     for item in ingredients:
+        #         if item['id'].id in seen:
+        #             duplicates.add(item['id'].name)
+        #         seen.add(item['id'].id)
+        #     raise serializers.ValidationError(
+        #         {'ingredients': (
+        #             'Ингредиенты не должны повторяться: '
+        #             f'{", ".join(sorted(duplicates))}'
+        #         )}
+        #     )
+
+        return recipe_data
 
     def create_ingredients(self, recipe, ingredients_data):
         """Создает связи рецепт-ингредиент."""
@@ -249,29 +310,31 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         """Создаёт рецепт с ингредиентами и тегами."""
         ingredients_data = validated_data.pop('ingredients')
-        tags = validated_data.pop('tags')
-        recipe = Recipe.objects.create(**validated_data)
-        recipe.tags.set(tags)
+        # tags = validated_data.pop('tags')
+        # recipe = Recipe.objects.create(**validated_data)
+        recipe = super().create(validated_data)
+        # recipe.tags.set(tags)
         self.create_ingredients(recipe, ingredients_data)
         return recipe
 
     def update(self, instance, validated_data):
         """Обновляет рецепт, его теги и ингредиенты."""
         ingredients_data = validated_data.pop('ingredients', None)
-        tags = validated_data.pop('tags', None)
+        # tags = validated_data.pop('tags', None)
+        recipe = super().update(instance, validated_data)
 
-        for attr, value in validated_data.items():
-            setattr(instance, attr, value)
-        instance.save()
+        # for attr, value in validated_data.items():
+        #     setattr(instance, attr, value)
+        # instance.save()
 
-        if tags:
-            instance.tags.set(tags)
+        # if tags:
+        #     instance.tags.set(tags)
 
         if ingredients_data:
             instance.recipe_ingredients.all().delete()
             self.create_ingredients(instance, ingredients_data)
 
-        return instance
+        return recipe
 
 
 class ShortRecipeSerializer(serializers.ModelSerializer):
@@ -283,3 +346,4 @@ class ShortRecipeSerializer(serializers.ModelSerializer):
     class Meta:
         model = Recipe
         fields = ('id', 'name', 'image', 'cooking_time')
+        read_only_fields = fields

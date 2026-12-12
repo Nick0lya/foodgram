@@ -21,10 +21,8 @@ from rest_framework.permissions import (
 from rest_framework.response import Response
 
 from .filters import IngredientFilter, RecipeFilter
-from recipes.models import (Favorite, Follow, Ingredient, Recipe,
-                            RecipeIngredient, ShoppingList, Tag, User)
 from .pagination import RecipePagination
-from .permissions import IsAuthorOrReadOnly
+from .permissions import IsAuthorOrReadOnly, UserPermission
 from .serializers import (
     AvatarSerializer,
     UserWithSubscriptionSerializer,
@@ -35,57 +33,96 @@ from .serializers import (
     ShortRecipeSerializer,
     TagSerializer,
 )
-from .utils import get_short_link
+from recipes.models import (Favorite, Follow, Ingredient, Recipe,
+                            RecipeIngredient, ShoppingList, Tag, User)
+# from .utils import get_short_link
 
 
-class CustomUserViewSet(UserViewSet):
-    """Кастомный вьюсет для пользователей с подписками."""
+# class CustomUserViewSet(UserViewSet):
+class ExtendedUserViewSet(UserViewSet):
+    """Расширенный вьюсет пользователей с подписками."""
 
+    # def get_queryset(self):
+    #     """Возвращает всех пользователей."""
+    #     return User.objects.all()
+    
+    queryset = User.objects.all()
     pagination_class = RecipePagination
+    # def get_permissions(self):
+    #     """Определяет разрешения в зависимости от действия.
 
-    def get_queryset(self):
-        """Возвращает всех пользователей."""
-        return User.objects.all()
+    #     - Регистрация (create) — доступны всем.
+    #     - Список (list) — доступны всем.
+    #     - Просмотр профиля (retrieve) — доступны всем.
+    #     - Остальные действия — только аутентифицированным пользователям.
+    #     """
+    #     if self.action in ('list', 'retrieve', 'create'):
+    #         return (AllowAny(),)
+    #     return (IsAuthenticated(),)
+    # pagination_class = RecipePagination
+    permission_classes = (UserPermission,)
 
-    def get_permissions(self):
-        """Определяет разрешения в зависимости от действия.
-
-        - Регистрация (create) — доступны всем.
-        - Список (list) — доступны всем.
-        - Просмотр профиля (retrieve) — доступны всем.
-        - Остальные действия — только аутентифицированным пользователям.
-        """
-        if self.action in ('list', 'retrieve', 'create'):
-            return (AllowAny(),)
-        return (IsAuthenticated(),)
+    # @action(
+    #     detail=False,
+    #     methods=('PUT', 'DELETE'),
+    #     permission_classes=(IsAuthenticated,),
+    #     url_path='me/avatar',
+    # )
+    # def avatar(self, request):
+    #     """Установка и удаление аватара текущего пользователя."""
+    #     if request.method == 'PUT':
+    #         serializer = AvatarSerializer(
+    #             data=request.data,
+    #             context={'request': request},
+    #         )
+    #         serializer.is_valid(raise_exception=True)
+    #         if request.user.avatar:
+    #             request.user.avatar.delete(save=False)
+    #         request.user.avatar = serializer.validated_data['avatar']
+    #         request.user.save()
+    #         return Response(
+    #             {'avatar': request.user.avatar.url},
+    #             status=status.HTTP_200_OK,
+    #         )
+    #     if request.user.avatar:
+    #         request.user.avatar.delete(save=False)
+    #         request.user.avatar = None
+    #         request.user.save()
+    #     return Response(status=status.HTTP_204_NO_CONTENT)
 
     @action(
-        detail=False,
-        methods=('PUT', 'DELETE'),
-        permission_classes=(IsAuthenticated,),
-        url_path='me/avatar',
-    )
+            detail=False,
+            methods=('PUT', 'DELETE'),
+            permission_classes=(IsAuthenticated,),
+            url_path='me/avatar',
+        )
     def avatar(self, request):
         """Установка и удаление аватара текущего пользователя."""
-        if request.method == 'PUT':
-            serializer = AvatarSerializer(
-                data=request.data,
-                context={'request': request},
-            )
-            serializer.is_valid(raise_exception=True)
+        if request.method == 'DELETE':
             if request.user.avatar:
                 request.user.avatar.delete(save=False)
-            request.user.avatar = serializer.validated_data['avatar']
-            request.user.save()
+                request.user.avatar = None
+                request.user.save()
             return Response(
-                {'avatar': request.user.avatar.url},
-                status=status.HTTP_200_OK,
+                status=status.HTTP_204_NO_CONTENT
             )
+
+        # Здесь остаётся только PUT — основная логика
+        serializer = AvatarSerializer(
+            data=request.data,
+            context={'request': request},
+        )
+        serializer.is_valid(raise_exception=True)
         if request.user.avatar:
             request.user.avatar.delete(save=False)
-            request.user.avatar = None
-            request.user.save()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        request.user.avatar = (
+            serializer.validated_data['avatar']
+        )
+        request.user.save()
+        return Response(
+            {'avatar': request.user.avatar.url},
+            status=status.HTTP_200_OK,
+        )
 
     @action(
         detail=True,
@@ -177,7 +214,6 @@ class IngredientViewSet(viewsets.ReadOnlyModelViewSet):
             or self.request.query_params.get('search')
         )
         if query:
-            # istartswith — нечувствительный к регистру поиск
             queryset = queryset.filter(name__istartswith=query)
         return queryset
 
@@ -198,13 +234,8 @@ class RecipeViewSet(viewsets.ModelViewSet):
     filterset_class = RecipeFilter
     pagination_class = RecipePagination
 
-    # --- Базовые переопределения ---
-
     def get_queryset(self):
         """Оптимизация запросов и удаление дубликатов."""
-        # queryset = super().get_queryset()
-        # distinct() для избежания дубликатов при фильтрации
-        # по ManyToMany
         queryset = Recipe.objects.prefetch_related(
         Prefetch('recipe_ingredients', queryset=(
                 RecipeIngredient.objects.select_related('ingredient')),
@@ -222,8 +253,6 @@ class RecipeViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         """Автоматическое добавление автора при создании."""
         serializer.save(author=self.request.user)
-
-    # --- Вспомогательные методы ---
 
     def _return_full_recipe(self, recipe, status_code):
         """Возвращает полный объект рецепта через RecipeSerializer."""
@@ -249,8 +278,6 @@ class RecipeViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_403_FORBIDDEN,
             )
         return None
-
-    # --- CRUD ---
 
     def create(self, request, *args, **kwargs):
         """Создание рецепта с возвратом полного объекта."""
@@ -294,36 +321,16 @@ class RecipeViewSet(viewsets.ModelViewSet):
         self.perform_destroy(instance)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-    # --- Кастомные actions ---
-
-    # @action(
-    #     detail=True,
-    #     methods=('GET',),
-    #     permission_classes=(AllowAny,),
-    #     url_path='get-link',
-    # )
-    # def get_link(self, request, pk=None):
-    #     """Получение короткой ссылки на рецепт."""
-    #     recipe = get_object_or_404(Recipe, pk=pk)
-    #     short_link = get_short_link(recipe.id, request)
-    #     return Response(
-    #         {'short-link': short_link},
-    #         status=status.HTTP_200_OK,
-    #     )
-
     @action(
         detail=True,
-        methods=('GET',),
+        methods=['GET'],
         url_path='get-link',
     )
-    def get_link(self, request, pk=None):
-        """Получение короткой ссылки на рецепт."""
-        recipe = self.get_object()
-        short_path = reverse('recipes:recipe-short-link',
-                             kwargs={'pk': recipe.pk},)
+    def get_short_link(self, request, pk=None):
+        """Возвращает короткую ссылку на рецепт."""
+        url = reverse('recipes:recipe-short-link', kwargs={'pk': pk},)
         return Response(
-            {'short-link': request.build_absolute_uri(short_path)},
-            status=status.HTTP_200_OK,
+            {'short-link': request.build_absolute_uri(url)}
         )
 
     @action(
@@ -351,7 +358,6 @@ class RecipeViewSet(viewsets.ModelViewSet):
             return Response(
                 serializer.data, status=status.HTTP_201_CREATED
             )
-        # DELETE
         favorite = Favorite.objects.filter(
             user=request.user,
             recipe=recipe,
@@ -393,7 +399,6 @@ class RecipeViewSet(viewsets.ModelViewSet):
             return Response(
                 serializer.data, status=status.HTTP_201_CREATED
             )
-        # DELETE
         shopping_item = ShoppingList.objects.filter(
             user=request.user,
             recipe=recipe,

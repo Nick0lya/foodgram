@@ -19,3 +19,25 @@ class IsAuthorOrReadOnly(permissions.BasePermission):
             request.method in permissions.SAFE_METHODS
             or recipe.author == request.user
         )
+
+
+class UserPermission(permissions.BasePermission):
+    """Разрешения для работы с пользователями.
+
+    - Регистрация (create) - доступна всем
+    - Просмотр списка и профиля (list, retrieve) - доступны всем
+    - Остальные действия (update, destroy, me) - только аутентифицированным
+    """
+
+    def has_permission(self, request, view):
+        """Проверяет права на уровне списка объектов."""
+        # Регистрация доступна всем
+        if view.action == 'create':
+            return True
+
+        # Просмотр списка и профиля доступен всем
+        if view.action in ('list', 'retrieve'):
+            return True
+
+        # Остальные действия требуют аутентификации
+        return request.user and request.user.is_authenticated
