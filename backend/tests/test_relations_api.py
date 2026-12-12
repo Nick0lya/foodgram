@@ -84,7 +84,8 @@ class TestDownloadShoppingCart:
         assert response.status_code == 200
         assert response['Content-Type'].startswith('text/plain')
         assert 'attachment' in response['Content-Disposition']
-        content = response.content.decode('utf-8')
+        # content = response.content.decode('utf-8')
+        content = b''.join(response.streaming_content).decode('utf-8')
         assert ingredient.name in content
         assert '300' in content          # 100 + 200 по одному ингредиенту
         assert second_ingredient.name in content
@@ -92,7 +93,9 @@ class TestDownloadShoppingCart:
     def test_empty_cart(self, user_client):
         response = user_client.get(self.URL)
         assert response.status_code == 200
-        assert 'Список покупок' in response.content.decode('utf-8')
+        content = b''.join(
+            response.streaming_content).decode('utf-8')
+        assert 'Список покупок' in content
 
     def test_anonymous(self, anon_client):
         assert anon_client.get(self.URL).status_code == 401

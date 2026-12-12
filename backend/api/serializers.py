@@ -200,6 +200,12 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
         )
         read_only_fields = ('author',)
 
+    def to_representation(self, instance):
+        """Представляет сохранённый объект через RecipeReadSerializer."""
+        return RecipeReadSerializer(
+            instance, context=self.context
+        ).data
+
     def _check_duplicates(self, items, get_id, get_name, field_name, label):
         """Проверяет список элементов на дубликаты."""
         ids = [get_id(item) for item in items]
