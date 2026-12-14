@@ -129,14 +129,13 @@ DJOSER = {
     'USER_CREATE_PASSWORD_RETYPE': False,
     'TOKEN_MODEL': 'rest_framework.authtoken.models.Token',
     'SERIALIZERS': {
-        # 'user_create': ('api.serializers.CustomUserCreateSerializer'),
         'user_create': 'djoser.serializers.UserCreateSerializer',
         'user': 'api.serializers.UserWithSubscriptionSerializer',
         'current_user': ('api.serializers.UserWithSubscriptionSerializer'),
     },
     'PERMISSIONS': {
-        'user': ['rest_framework.permissions.AllowAny',],
-        'user_list': ['rest_framework.permissions.AllowAny',],
+        'user': ['rest_framework.permissions.AllowAny'],
+        'user_list': ['rest_framework.permissions.AllowAny'],
     },
 }
 

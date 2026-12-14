@@ -40,7 +40,7 @@ class UsedInRecipesFilter(admin.SimpleListFilter):
     parameter_name = 'used_in_recipes'
 
     def lookups(self, request, model_admin):
-        return [('yes', 'Есть в рецептах'), ('no', 'Нет в рецептах'),]
+        return [('yes', 'Есть в рецептах'), ('no', 'Нет в рецептах')]
 
     def queryset(self, request, queryset):
         if self.value() == 'yes':
@@ -93,7 +93,7 @@ class HasRelatedObjectsFilter(admin.SimpleListFilter):
     no_label = None
 
     def lookups(self, request, model_admin):
-        return [('yes', self.yes_label), ('no', self.no_label),]
+        return [('yes', self.yes_label), ('no', self.no_label)]
 
     def queryset(self, request, queryset):
         if self.value() == 'yes':
