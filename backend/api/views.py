@@ -6,8 +6,7 @@
 """
 
 from django.db.models import Prefetch
-from django.http import FileResponse  # HttpResponse
-from django.shortcuts import get_object_or_404
+from django.http import FileResponse
 from django.urls import reverse
 from djoser.views import UserViewSet
 from django_filters.rest_framework import DjangoFilterBackend
@@ -26,7 +25,6 @@ from .pagination import RecipePagination
 from .permissions import IsAuthorOrReadOnly, UserPermission
 from .serializers import (
     AvatarSerializer,
-    UserWithSubscriptionSerializer,
     SubscribedAuthorSerializer,
     IngredientSerializer,
     RecipeCreateUpdateSerializer,
@@ -39,7 +37,6 @@ from recipes.models import (Favorite, Follow, Ingredient, Recipe,
                             RecipeIngredient, ShoppingList, Tag, User)
 
 
-
 class ExtendedUserViewSet(UserViewSet):
     """Расширенный вьюсет пользователей с подписками."""
 
@@ -48,11 +45,11 @@ class ExtendedUserViewSet(UserViewSet):
     permission_classes = (UserPermission,)
 
     @action(
-            detail=False,
-            methods=('PUT', 'DELETE'),
-            permission_classes=(IsAuthenticated,),
-            url_path='me/avatar',
-        )
+        detail=False,
+        methods=('PUT', 'DELETE'),
+        permission_classes=(IsAuthenticated,),
+        url_path='me/avatar',
+    )
     def avatar(self, request):
         """Установка и удаление аватара текущего пользователя."""
         if request.method == 'DELETE':
@@ -86,12 +83,6 @@ class ExtendedUserViewSet(UserViewSet):
         methods=('POST', 'DELETE'),
         permission_classes=(IsAuthenticated,),
     )
-
-    @action(
-        detail=True,
-        methods=('POST', 'DELETE'),
-        permission_classes=(IsAuthenticated,),
-    )
     def subscribe(self, request, id=None):
         """Подписка на автора и отписка от него."""
         if request.method == 'DELETE':
@@ -105,7 +96,7 @@ class ExtendedUserViewSet(UserViewSet):
                 )
             return Response(status=status.HTTP_204_NO_CONTENT)
 
-        # POST — подписка, здесь объект автора нужен
+        # POST — подписка, здесь нужен объект автора
         author = self.get_object()
         if author == request.user:
             raise ValidationError(

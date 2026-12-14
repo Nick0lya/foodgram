@@ -19,22 +19,9 @@ SECRET_KEY = os.getenv(
     'SECRET_KEY', default='Kuda_idem_my_s_pyatachkom?_Bolshoy-bolshoy_SECRET!'
 )
 
-# if not SECRET_KEY:
-#     raise RuntimeError('Переменная окружения SECRET_KEY не задана')
-
 DEBUG = os.getenv('DEBUG', default='False') == 'True'
-
-# ALLOWED_HOSTS = [
-#     host.strip()
-#     for host in os.getenv(
-#         'ALLOWED_HOSTS', 'localhost,127.0.0.1'
-#     ).split(',')
-#     if host.strip()
-# ]
-
 ALLOWED_HOSTS = (os.getenv('ALLOWED_HOSTS',
                            default='localhost,127.0.0.1').strip().split(','))
-
 USE_X_FORWARDED_HOST = True
 
 # --- Кастомная модель пользователя ----------------------------------------
@@ -54,7 +41,6 @@ INSTALLED_APPS = [
     'djoser',
     'django_filters',
     # Локальные приложения
-    # 'users.apps.UsersConfig',
     'recipes.apps.RecipesConfig',
     'api.apps.ApiConfig',
 ]
@@ -91,7 +77,6 @@ TEMPLATES = [
 WSGI_APPLICATION = 'foodgram_project.wsgi.application'
 
 # --- База данных -----------------------------------------------------------
-
 if os.getenv('USE_SQLITE', default='False') == 'True':
     DATABASES = {
         'default': {
@@ -112,14 +97,12 @@ else:
     }
 
 # --- Локализация -----------------------------------------------------------
-
 LANGUAGE_CODE = 'ru'
 TIME_ZONE = 'Europe/Moscow'
 USE_I18N = True
 USE_TZ = True
 
 # --- Статика и медиа -------------------------------------------------------
-
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'static'
 MEDIA_URL = '/media/'
@@ -127,7 +110,6 @@ MEDIA_ROOT = BASE_DIR / 'media'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # --- CORS и DRF ------------------------------------------------------------
-
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework.authentication.TokenAuthentication',
@@ -142,20 +124,6 @@ REST_FRAMEWORK = {
 }
 
 # --- DJOSER ----------------------------------------------------------------
-
-# DJOSER = {
-#     'LOGIN_FIELD': 'email',
-#     'USER_CREATE_PASSWORD_RETYPE': False,
-#     'TOKEN_MODEL': 'rest_framework.authtoken.models.Token',
-#     'SERIALIZERS': {
-#         'user_create': (
-#             'users.serializers.CustomUserCreateSerializer'
-#         ),
-#         'user': 'users.serializers.CustomUserSerializer',
-#         'current_user': 'users.serializers.CustomUserSerializer',
-#     },
-# }
-
 DJOSER = {
     'LOGIN_FIELD': 'email',
     'USER_CREATE_PASSWORD_RETYPE': False,
@@ -172,9 +140,7 @@ DJOSER = {
     },
 }
 
-
 # --- Валидация паролей -----------------------------------------------------
-
 AUTH_PASSWORD_VALIDATORS = [
     {
         'NAME': (
@@ -203,7 +169,6 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # --- E-mail ----------------------------------------------------------------
-
 MAILERS = {
     'default': {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
@@ -211,7 +176,6 @@ MAILERS = {
 }
 
 # --- Настройки безопасности для HTTPS -------------------------------------
-
 USE_HTTPS = os.getenv('USE_HTTPS', 'False') == 'True'
 
 if not DEBUG:
@@ -223,15 +187,6 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = USE_HTTPS
     SECURE_HSTS_SECONDS = 31536000 if USE_HTTPS else 0
     SECURE_HSTS_INCLUDE_SUBDOMAINS = USE_HTTPS
-
-# CSRF_TRUSTED_ORIGINS = [
-#     origin.strip()
-#     for origin in os.getenv(
-#         'CSRF_TRUSTED_ORIGINS',
-#         'http://localhost,http://127.0.0.1',
-#     ).split(',')
-#     if origin.strip()
-# ]
 
 CSRF_TRUSTED_ORIGINS = os.getenv(
     'CSRF_TRUSTED_ORIGINS',

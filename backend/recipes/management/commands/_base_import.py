@@ -31,7 +31,7 @@ class BaseImportCommand(BaseCommand):
 
     def handle(self, *args, **options):
         """Читает JSON и создаёт/обновляет объекты модели."""
-        file_path = settings.BASE_DIR.parent / options['file']
+        file_path = settings.BASE_DIR / options['file']
         try:
             if options['clear']:
                 deleted_count, _ = (
@@ -48,7 +48,7 @@ class BaseImportCommand(BaseCommand):
 
             created_count = 0
             updated_count = 0
-            
+
             with transaction.atomic():
                 for item in data:
                     lookup_kwargs = {

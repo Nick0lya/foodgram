@@ -32,7 +32,7 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        file_path = settings.BASE_DIR.parent / options['file']
+        file_path = settings.BASE_DIR / options['file']
         if not Path(file_path).exists():
             self.stdout.write(self.style.ERROR(f'Файл {file_path} не найден'))
             return
@@ -47,20 +47,22 @@ class Command(BaseCommand):
         users = list(User.objects.all())
         if not users:
             self.stdout.write(
-                self.style.ERROR('Нет пользователей в БД. Сначала запустите load_users')
+                self.style.ERROR(
+                    'Нет пользователей в БД. Сначала запустите load_users')
             )
             return
 
-        # Создаем словари для быстрого поиска по slug и имени (в нижнем регистре)
+        # Создаем словари для поиска по slug и имени (в нижнем регистре)
         tags_by_slug = {tag.slug: tag.id for tag in Tag.objects.all()}
         ingredients_by_name = {
-            ing.name.strip().lower(): ing.id for ing in Ingredient.objects.all()
+            ing.name.strip().lower(): ing.id
+            for ing in Ingredient.objects.all()
         }
 
         created_count = 0
         for data in recipes_data:
             author = random.choice(users)
-            
+
             recipe, is_created = Recipe.objects.get_or_create(
                 name=data['name'],
                 defaults={
@@ -70,7 +72,7 @@ class Command(BaseCommand):
                     'image': data.get('image', ''),
                 }
             )
-            
+
             if is_created:
                 # 1. Привязка тегов (ищем по slug)
                 tag_ids = []
@@ -79,9 +81,11 @@ class Command(BaseCommand):
                         tag_ids.append(tags_by_slug[tag_slug])
                     else:
                         self.stdout.write(
-                            self.style.WARNING(f"Тег '{tag_slug}' не найден для '{recipe.name}'")
+                            self.style.WARNING(
+                                f"Тег '{tag_slug}' "
+                                f"не найден для '{recipe.name}'")
                         )
-                
+
                 if tag_ids:
                     recipe.tags.set(tag_ids)
 
@@ -99,17 +103,22 @@ class Command(BaseCommand):
                         )
                     else:
                         self.stdout.write(
-                            self.style.WARNING(f"Ингредиент '{ing_data['name']}' не найден для '{recipe.name}'")
+                            self.style.WARNING(
+                                f"Ингредиент '{ing_data['name']}' "
+                                f"не найден для '{recipe.name}'")
                         )
 
                 if recipe_ingredients:
                     RecipeIngredient.objects.bulk_create(recipe_ingredients)
-                
+
                 created_count += 1
                 self.stdout.write(
-                    self.style.SUCCESS(f'Создан рецепт: {recipe.name} (Автор: {author.username})')
+                    self.style.SUCCESS(
+                        f'Создан рецепт: {recipe.name} '
+                        f'(Автор: {author.username})')
                 )
 
         self.stdout.write(
-            self.style.SUCCESS(f'Готово! Создано новых рецептов: {created_count}')
+            self.style.SUCCESS(
+                f'Готово! Создано новых рецептов: {created_count}')
         )

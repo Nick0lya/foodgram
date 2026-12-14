@@ -1,6 +1,4 @@
 """Избранное и список покупок, выгрузка списка покупок."""
-from decimal import Decimal
-
 import pytest
 
 from recipes.models import Favorite, ShoppingList
@@ -72,11 +70,11 @@ class TestDownloadShoppingCart:
             self, user_client, user, author, make_recipe, ingredient,
             second_ingredient):
         first = make_recipe(author, name='Первый',
-                            amounts={ingredient: Decimal('100'),
-                                     second_ingredient: Decimal('50')
+                            amounts={ingredient: 100,
+                                     second_ingredient: 50
                                      })
         second = make_recipe(author, name='Второй',
-                             amounts={ingredient: Decimal('200')})
+                             amounts={ingredient: 200})
         for recipe in (first, second):
             user_client.post(f'/api/recipes/{recipe.id}/shopping_cart/')
 
@@ -84,7 +82,6 @@ class TestDownloadShoppingCart:
         assert response.status_code == 200
         assert response['Content-Type'].startswith('text/plain')
         assert 'attachment' in response['Content-Disposition']
-        # content = response.content.decode('utf-8')
         content = b''.join(response.streaming_content).decode('utf-8')
         assert ingredient.name in content
         assert '300' in content          # 100 + 200 по одному ингредиенту

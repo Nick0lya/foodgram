@@ -6,6 +6,9 @@ omit =
     */venv/*
     manage.py
     foodgram_project/*
+    *_v??.py
+    __init__.py
+    *_v??/*
 
 [report]
 show_missing = True

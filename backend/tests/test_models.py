@@ -1,6 +1,4 @@
-"""Тесты моделей и менеджера пользователей."""
-from decimal import Decimal
-
+"""Тесты пользователей."""
 import pytest
 from django.db import IntegrityError
 
@@ -12,7 +10,7 @@ from .conftest import PASSWORD
 pytestmark = pytest.mark.django_db
 
 
-class TestUserManager:
+class TestUserModels:
     def test_create_user(self):
         user = User.objects.create_user(
             email='a@example.com', username='a',
@@ -106,7 +104,8 @@ class TestRelationUniqueness:
     """
     Защита от дублей на уровне БД.
 
-    Если тест падает — добавить в модель unique_together ('user', 'recipe').
+    Если тест падает — добавить в модель проверку на уникальность
+    ('user', 'recipe').
     """
 
     @pytest.mark.parametrize('model', [Favorite, ShoppingList])

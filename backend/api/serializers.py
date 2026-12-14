@@ -2,11 +2,11 @@
 
 from rest_framework import serializers
 
-from djoser.serializers import UserCreateSerializer, UserSerializer
+from djoser.serializers import UserSerializer
 from drf_extra_fields.fields import Base64ImageField
 
-from recipes.models import (Favorite, Follow, Ingredient, Recipe,
-                            RecipeIngredient, ShoppingList, Tag, User,
+from recipes.models import (Follow, Ingredient, Recipe,
+                            RecipeIngredient, Tag, User,
                             MIN_COOKING_TIME, MIN_INGREDIENT_AMOUNT)
 
 
@@ -23,7 +23,7 @@ class UserWithSubscriptionSerializer(UserSerializer):
     def get_is_subscribed(self, author):
         """Проверка, подписан ли текущий пользователь на автора."""
         request = self.context.get('request')
-        return(
+        return (
             request is not None
             and not request.user.is_anonymous
             and Follow.objects.filter(
@@ -44,9 +44,9 @@ class SubscribedAuthorSerializer(UserWithSubscriptionSerializer):
 
     class Meta(UserWithSubscriptionSerializer.Meta):
         fields = (
-                    UserWithSubscriptionSerializer.Meta.fields
-                    + ('recipes', 'recipes_count')
-                )
+            UserWithSubscriptionSerializer.Meta.fields
+            + ('recipes', 'recipes_count')
+        )
         read_only_fields = fields
 
     def get_recipes(self, author):
@@ -162,15 +162,6 @@ class IngredientInRecipeWriteSerializer(serializers.Serializer):
     )
     amount = serializers.IntegerField(min_value=MIN_INGREDIENT_AMOUNT,)
 
-    # def validate(self, data):
-    #     """Проверяет отсутствие дубликатов ингредиентов."""
-    #     ingredients = data.get('ingredients', [])
-    #     ids = [item['id'].id for item in ingredients]
-    #     if len(ids) != len(set(ids)):
-    #         raise serializers.ValidationError(
-    #             'Ингредиенты не должны повторяться')
-    #     return data
-
 
 class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
     """Сериализатор для создания и обновления рецепта."""
@@ -255,50 +246,6 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
             label='Ингредиенты',
         )
 
-        # Проверка дубликатов тегов
-        # tag_ids = [tag.id for tag in tags]
-        # if len(tag_ids) != len(set(tag_ids)):
-        #     raise serializers.ValidationError(
-        #         {'tags': 'Теги не должны повторяться'}
-        #     )
-
-        # tag_ids = [tag.id for tag in tags]
-        # if len(tag_ids) != len(set(tag_ids)):
-        #     seen = set()
-        #     duplicates = set()
-        #     for tag in tags:
-        #         if tag.id in seen:
-        #             duplicates.add(tag.name)
-        #         seen.add(tag.id)
-        #     raise serializers.ValidationError(
-        #         {'tags': (
-        #             'Теги не должны повторяться: '
-        #             f'{", ".join(sorted(duplicates))}'
-        #         )}
-        #     )
-
-        # Проверка дубликатов ингредиентов
-        # ingredient_ids = [item['id'].id for item in ingredients]
-        # if len(ingredient_ids) != len(set(ingredient_ids)):
-        #     raise serializers.ValidationError(
-        #         {'ingredients': ('Ингредиенты не должны повторяться')}
-        #     )
-
-        # ingredient_ids = [item['id'].id for item in ingredients]
-        # if len(ingredient_ids) != len(set(ingredient_ids)):
-        #     seen = set()
-        #     duplicates = set()
-        #     for item in ingredients:
-        #         if item['id'].id in seen:
-        #             duplicates.add(item['id'].name)
-        #         seen.add(item['id'].id)
-        #     raise serializers.ValidationError(
-        #         {'ingredients': (
-        #             'Ингредиенты не должны повторяться: '
-        #             f'{", ".join(sorted(duplicates))}'
-        #         )}
-        #     )
-
         return recipe_data
 
     def create_ingredients(self, recipe, ingredients_data):
@@ -316,25 +263,14 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         """Создаёт рецепт с ингредиентами и тегами."""
         ingredients_data = validated_data.pop('ingredients')
-        # tags = validated_data.pop('tags')
-        # recipe = Recipe.objects.create(**validated_data)
         recipe = super().create(validated_data)
-        # recipe.tags.set(tags)
         self.create_ingredients(recipe, ingredients_data)
         return recipe
 
     def update(self, instance, validated_data):
         """Обновляет рецепт, его теги и ингредиенты."""
         ingredients_data = validated_data.pop('ingredients', None)
-        # tags = validated_data.pop('tags', None)
         recipe = super().update(instance, validated_data)
-
-        # for attr, value in validated_data.items():
-        #     setattr(instance, attr, value)
-        # instance.save()
-
-        # if tags:
-        #     instance.tags.set(tags)
 
         if ingredients_data:
             instance.recipe_ingredients.all().delete()

@@ -4,8 +4,14 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.db.models import Count
 from django.utils.safestring import mark_safe
 
-from .models import (Favorite, Follow, Ingredient, Recipe, RecipeIngredient,
+from .models import (
+    Favorite, Follow, Ingredient, Recipe, RecipeIngredient,
     ShoppingList, Tag, User,)
+
+
+# Пороги бинов времени приготовления блюда (мин).
+FAST_LIMIT = 15
+MEDIUM_LIMIT = 45
 
 
 class RecipesCountMixin:
@@ -51,34 +57,31 @@ class CookingTimeFilter(admin.SimpleListFilter):
 
     title = 'Время приготовления'
     parameter_name = 'cooking_time_bin'
-    # Пороги бинов (мин).
-    FAST_LIMIT = 15
-    MEDIUM_LIMIT = 45
 
     def lookups(self, request, model_admin):
         queryset = model_admin.get_queryset(request)
-        fast = queryset.filter(cooking_time__lte=self.FAST_LIMIT).count()
+        fast = queryset.filter(cooking_time__lte=FAST_LIMIT).count()
         medium = queryset.filter(
-            cooking_time__gt=self.FAST_LIMIT,
-            cooking_time__lte=self.MEDIUM_LIMIT,
+            cooking_time__gt=FAST_LIMIT,
+            cooking_time__lte=MEDIUM_LIMIT,
         ).count()
-        long = queryset.filter(cooking_time__gt=self.MEDIUM_LIMIT).count()
+        long = queryset.filter(cooking_time__gt=MEDIUM_LIMIT).count()
         return [
-            ('fast', f'быстрее {self.FAST_LIMIT} мин ({fast})'),
-            ('medium', f'до {self.MEDIUM_LIMIT} мин ({medium})'),
+            ('fast', f'быстрее {FAST_LIMIT} мин ({fast})'),
+            ('medium', f'до {MEDIUM_LIMIT} мин ({medium})'),
             ('long', f'долго ({long})'),
         ]
 
     def queryset(self, request, queryset):
         if self.value() == 'fast':
-            return queryset.filter(cooking_time__lte=self.FAST_LIMIT)
+            return queryset.filter(cooking_time__lte=FAST_LIMIT)
         if self.value() == 'medium':
             return queryset.filter(
-                cooking_time__gt=self.FAST_LIMIT,
-                cooking_time__lte=self.MEDIUM_LIMIT,
+                cooking_time__gt=FAST_LIMIT,
+                cooking_time__lte=MEDIUM_LIMIT,
             )
         if self.value() == 'long':
-            return queryset.filter(cooking_time__gt=self.MEDIUM_LIMIT)
+            return queryset.filter(cooking_time__gt=MEDIUM_LIMIT)
         return queryset
 
 
@@ -117,7 +120,6 @@ class HasSubscriptionsFilter(HasRelatedObjectsFilter):
 
     title = 'Подписки'
     parameter_name = 'has_subscriptions'
-    # related_field = 'follower'
     related_field = 'subscriptions'
     yes_label = 'Есть подписки'
     no_label = 'Нет подписок'
@@ -128,8 +130,7 @@ class HasFollowersFilter(HasRelatedObjectsFilter):
 
     title = 'Подписчики'
     parameter_name = 'has_followers'
-    # related_field = 'following'
-    related_field = 'author_fans'
+    related_field = 'author_followers'
     yes_label = 'Есть подписчики'
     no_label = 'Нет подписчиков'
 
@@ -138,13 +139,16 @@ class HasFollowersFilter(HasRelatedObjectsFilter):
 class UserAdmin(BaseUserAdmin):
     """Настройка админки для кастомной модели пользователя."""
 
-    list_display = ('id', 'username', 'first_name', 'last_name', 'email',
+    list_display = (
+        'id', 'username', 'first_name', 'last_name', 'email',
         'avatar_preview', 'recipes_count', 'subscriptions_count',
         'followers_count', 'is_staff',
     )
     search_fields = ('email', 'username')
-    list_filter = ('is_staff', 'is_superuser', 'is_active',
-        HasRecipesFilter, HasSubscriptionsFilter, HasFollowersFilter,)
+    list_filter = (
+        'is_staff', 'is_superuser', 'is_active',
+        HasRecipesFilter, HasSubscriptionsFilter, HasFollowersFilter,
+    )
     ordering = ('-date_joined',)
 
     fieldsets = (
@@ -195,8 +199,10 @@ class UserAdmin(BaseUserAdmin):
         queryset = super().get_queryset(request)
         return queryset.annotate(
             recipes_count_annotated=Count('recipes', distinct=True),
-            subscriptions_count_annotated=Count('follower', distinct=True),
-            followers_count_annotated=Count('following', distinct=True),
+            subscriptions_count_annotated=Count(
+                'subscriptions', distinct=True),
+            followers_count_annotated=Count(
+                'author_followers', distinct=True),
         )
 
     @admin.display(description='Рецептов', ordering='recipes_count_annotated',)
@@ -207,7 +213,7 @@ class UserAdmin(BaseUserAdmin):
                    ordering='subscriptions_count_annotated',)
     def subscriptions_count(self, user):
         return user.subscriptions_count_annotated
-    
+
     @admin.display(description='Подписчиков',
                    ordering='followers_count_annotated',)
     def followers_count(self, user):
@@ -224,6 +230,7 @@ class UserAdmin(BaseUserAdmin):
             f'style="max-height: 60px; max-width: 60px; '
             f'border-radius: 50%;" alt="{user.username}">'
         )
+
 
 @admin.register(Follow)
 class FollowAdmin(admin.ModelAdmin):
@@ -262,8 +269,10 @@ class RecipeIngredientInline(admin.TabularInline):
 class RecipeAdmin(admin.ModelAdmin):
     """Админка для модели Recipe."""
 
-    list_display = ('id', 'name', 'cooking_time', 'author', 'favorites_count',
-        'ingredients_display', 'tags_display', 'image_preview',)
+    list_display = (
+        'id', 'name', 'cooking_time', 'author', 'favorites_count',
+        'ingredients_display', 'tags_display', 'image_preview',
+    )
     search_fields = ('name', 'author__username',
                      'tags__name', 'ingredients__name',)
     list_filter = ('tags', 'author', CookingTimeFilter)
@@ -320,4 +329,3 @@ class FavoriteAdmin(admin.ModelAdmin):
 
     list_display = ('id', 'user', 'recipe')
     search_fields = ('user__username', 'recipe__name')
-

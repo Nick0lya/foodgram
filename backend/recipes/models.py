@@ -4,14 +4,14 @@
 UserRecipeBase, Favorite и ShoppingList.
 """
 
-from django.contrib.auth.models import AbstractUser  # BaseUserManager
-from django.contrib.auth.validators import UnicodeUsernameValidator
+from django.contrib.auth.models import AbstractUser
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 
 
 MIN_COOKING_TIME = 1
 MIN_INGREDIENT_AMOUNT = 1
+
 
 class User(AbstractUser):
     """Кастомная модель пользователя.
@@ -26,8 +26,8 @@ class User(AbstractUser):
         max_length=150,
         validators=[
             RegexValidator(
-                regex=r'^[a-zA-Z0-9.@+-]+$',
-                message=('Никнейм может содержать только'
+                regex=r'^[a-zA-Z0-9.@+-_]+$',
+                message=('Никнейм может содержать только '
                          'латинские буквы, цифры и символы @/./+/-/_'),
             ),
         ]
@@ -75,7 +75,7 @@ class Follow(models.Model):
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        related_name='author_fans',  # вернет всех подписчиков автора
+        related_name='author_followers',  # вернет всех подписчиков автора
         verbose_name='Автор',
     )
 
@@ -109,19 +109,17 @@ class Tag(models.Model):
     # 2Kvichanskiy: Слаг — это уникальный строковый идентификатор, который
     # должен быть понятен человеку, а не только машине. Его могут использовать
     # не только в URL, но и, например, в запросах к базе данных (на уровне API)
-    # вместо числового ID. 
+    # вместо числового ID.
 
     class Meta:
         verbose_name = 'Метка'
         verbose_name_plural = 'Метки'
-        # ordering = ('-popularity', 'name')
         ordering = ('name',)
 
     def __str__(self):
         return self.name[:20]
 
 
-# 2Kvichanskiy: термин "Ингредиент" по ТЗ, "Продукт" - нет.
 class Ingredient(models.Model):
     """Модель ингредиента."""
 
@@ -210,7 +208,7 @@ class RecipeIngredient(models.Model):
                 name='unique_recipe_ingredient',
             ),
         ]
-        default_related_name='recipe_ingredients'
+        default_related_name = 'recipe_ingredients'
 
     def __str__(self):
         return (
@@ -257,6 +255,7 @@ class Favorite(UserRecipeBase):
 
 class ShoppingList(UserRecipeBase):
     """Модель списка покупок."""
+
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,

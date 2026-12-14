@@ -2,7 +2,6 @@
 import base64
 import struct
 import zlib
-from decimal import Decimal
 
 import pytest
 from rest_framework.authtoken.models import Token
@@ -168,7 +167,7 @@ def make_recipe(db, ingredient):
         )
         if tags:
             recipe.tags.set(tags)
-        for ing, amount in (amounts or {ingredient: Decimal('10.00')}).items():
+        for ing, amount in (amounts or {ingredient: 10}).items():
             RecipeIngredient.objects.create(
                 recipe=recipe, ingredient=ing, amount=amount)
         return recipe

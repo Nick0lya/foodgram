@@ -52,7 +52,6 @@ class TestCreate:
     def test_create_returns_full_object(self, user_client, user,
                                         recipe_payload, ingredient, tag):
         response = user_client.post(RECIPES_URL, recipe_payload, format='json')
-        print(response.data)  # ← временная строка
         assert response.status_code == 201
         assert set(response.data) == RECIPE_FIELDS
         assert response.data['author']['id'] == user.id
@@ -105,7 +104,7 @@ class TestUpdate:
     @pytest.mark.parametrize('field', ['tags', 'ingredients'])
     def test_patch_requires_field(self, author_client, recipe,
                                   recipe_payload, field):
-        """Контракт коллекции: tags и ingredients обязательны и при PATCH."""
+        """Контракт коллекции: tags и ingredients обязательны при PATCH."""
         recipe_payload.pop(field)
         response = author_client.patch(
             detail_url(recipe.id), recipe_payload, format='json')
@@ -119,13 +118,7 @@ class TestUpdate:
         recipe.refresh_from_db()
         assert recipe.name != recipe_payload['name']
 
-    # def test_staff_can_update(self, staff_client, recipe, recipe_payload):
-    #     response = staff_client.put(
-    #         detail_url(recipe.id), recipe_payload, format='json')
-    #     assert response.status_code == 200
-
-    def test_staff_cannot_update(self, staff_client, recipe,
-                                recipe_payload):
+    def test_staff_cannot_update(self, staff_client, recipe, recipe_payload):
         response = staff_client.put(
             detail_url(recipe.id), recipe_payload, format='json'
         )
@@ -147,10 +140,6 @@ class TestDelete:
     def test_stranger_forbidden(self, stranger_client, recipe):
         assert stranger_client.delete(detail_url(recipe.id)).status_code == 403
         assert Recipe.objects.filter(pk=recipe.id).exists()
-
-    # def test_staff_can_delete(self, staff_client, recipe):
-    #     assert staff_client.delete(detail_url(recipe.id)).status_code == 204
-    #     assert not Recipe.objects.filter(pk=recipe.id).exists()
 
     def test_staff_cannot_delete(self, staff_client, recipe):
         assert staff_client.delete(
