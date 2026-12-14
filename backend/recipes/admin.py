@@ -130,7 +130,7 @@ class HasFollowersFilter(HasRelatedObjectsFilter):
 
     title = 'Подписчики'
     parameter_name = 'has_followers'
-    related_field = 'author_followers'
+    related_field = 'author_subscriptions'
     yes_label = 'Есть подписчики'
     no_label = 'Нет подписчиков'
 
@@ -202,7 +202,7 @@ class UserAdmin(BaseUserAdmin):
             subscriptions_count_annotated=Count(
                 'subscriptions', distinct=True),
             followers_count_annotated=Count(
-                'author_followers', distinct=True),
+                'author_subscriptions', distinct=True),
         )
 
     @admin.display(description='Рецептов', ordering='recipes_count_annotated',)

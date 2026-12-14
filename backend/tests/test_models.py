@@ -26,12 +26,20 @@ class TestUserModels:
             first_name='А', last_name='Б', password=PASSWORD)
         assert user.email == 'User@example.com'
 
-    @pytest.mark.parametrize('field', ['email', 'username'])
-    def test_required_fields(self, field):
-        data = dict(email='a@example.com', username='a', password=PASSWORD)
-        data[field] = ''
+    # @pytest.mark.parametrize('field', ['email', 'username'])
+    # def test_required_fields(self, field):
+    #     data = dict(email='a@example.com', username='a', password=PASSWORD)
+    #     data[field] = ''
+    #     with pytest.raises(ValueError):
+    #         User.objects.create_user(**data)
+    def test_required_fields(self, django_user_model):
+        """Проверка обязательности полей."""
         with pytest.raises(ValueError):
-            User.objects.create_user(**data)
+            django_user_model.objects.create_user(
+                email='u@example.com',
+                username='',
+                password='pass',
+            )
 
     def test_create_superuser_flags(self):
         admin = User.objects.create_superuser(

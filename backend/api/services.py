@@ -28,7 +28,10 @@ SEPARATOR = '-' * 40
 
 def build_shopping_list_text(user):
     """Формирует текст списка покупок пользователя."""
-    items = user.shopping_list.select_related(
+    # items = user.shopping_list.select_related(
+    #     'recipe__author',
+    # ).prefetch_related('recipe__tags')
+    items = user.purchases.select_related(
         'recipe__author',
     ).prefetch_related('recipe__tags')
     recipes = [item.recipe for item in items]
