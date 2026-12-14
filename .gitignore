@@ -6,6 +6,7 @@ tokens.txt
 *_v??.*
 *_v??/
 _gsdata_/
+.coveragerc
 
 # Postman
 postman/

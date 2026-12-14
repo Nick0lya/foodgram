@@ -19,7 +19,7 @@
 - API-документация в формате Redoc
 - Полная контейнеризация (Docker Compose)
 - Автоматический CI/CD через GitHub Actions
-- Автотесты: 168 pytest + 222 Postman
+- Автотесты: 156 pytest + 222 Postman
 
 ---
 
@@ -52,9 +52,9 @@ foodgram/
 │
 ├── backend/ # Django-приложение
 │ ├── foodgram_project/ # настройки проекта
+│ ├── api/ # приложение api
 │ ├── recipes/ # приложение рецептов
-│ ├── tests/ # pytest-тесты (168 тестов)
-│ ├── users/ # приложение пользователей
+│ ├── tests/ # pytest-тесты (156 тестов)
 │ ├── Dockerfile
 │ ├── manage.py
 │ └── requirements.txt
@@ -101,12 +101,15 @@ foodgram/
 ### 4. Инициализация БД
     '''Bash
     docker compose exec backend python manage.py migrate
-    docker compose exec backend python manage.py load_ingredients
-    docker compose exec backend python manage.py load_tags
     docker compose exec backend python manage.py createsuperuser
+    docker compose exec backend python manage.py load_users
+    docker compose exec backend python manage.py load_tags --clear
+    docker compose exec backend python manage.py load_ingredients --clear
+    docker compose exec backend python manage.py load_recipes --clear
 
-    Сайт откроется на http://localhost, админка — на http://localhost/admin/,
-    спецификацию API — на http://localhost/api/docs/.
+    Сайт откроется на http://localhost,
+    админка — на http://localhost/admin/,
+    спецификация API — на http://localhost/api/docs/.
 
 ---
 
@@ -146,7 +149,7 @@ TELEGRAM_TOKEN      токен Telegram-бота
 Отправит уведомление в Telegram
 
 ## Тестирование
-### Pytest (168 тестов)
+### Pytest (156 тестов)
     '''Bash
     cd backend
     pip install -r requirements-dev.txt

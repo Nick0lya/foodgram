@@ -94,8 +94,8 @@ class TestLoadIngredients:
 
     def test_missing_file_reports_error(self, tmp_path):
         out = io.StringIO()
-        call_command('load_ingredients',
-                     f'--file={tmp_path / "nope.json"}', stdout=out)
+        missing_file = tmp_path / 'nope.json'
+        call_command('load_ingredients', f'--file={missing_file}', stdout=out,)
 
         assert 'не найден' in out.getvalue()
         assert Ingredient.objects.count() == 0
