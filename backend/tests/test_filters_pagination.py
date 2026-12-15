@@ -2,7 +2,8 @@
 import pytest
 from django.conf import settings
 
-from recipes.models import Favorite, Ingredient, ShoppingList
+# from recipes.models import Favorite, Ingredient, ShoppingList
+from recipes.models import Favorite, Ingredient, Purchase
 from api.pagination import RecipePagination
 
 pytestmark = pytest.mark.django_db
@@ -68,7 +69,8 @@ class TestOtherFilters:
     def test_is_in_shopping_cart(self, user_client, user, make_recipe, author):
         in_cart = make_recipe(author, name='В корзине')
         make_recipe(author, name='Обычный')
-        ShoppingList.objects.create(user=user, recipe=in_cart)
+        # ShoppingList.objects.create(user=user, recipe=in_cart)
+        Purchase.objects.create(user=user, recipe=in_cart)
         response = user_client.get(RECIPES_URL, {'is_in_shopping_cart': 1})
         assert ([item['id'] for item
                 in response.data['results']] == [in_cart.id])

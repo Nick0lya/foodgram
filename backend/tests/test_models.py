@@ -2,8 +2,10 @@
 import pytest
 from django.db import IntegrityError
 
-from recipes.models import (Favorite, Recipe, RecipeIngredient,
-                            ShoppingList, User)
+# from recipes.models import (Favorite, Recipe, RecipeIngredient,
+#                             ShoppingList, User)
+from recipes.models import (Favorite, Purchase, Recipe, RecipeIngredient,
+                            User)
 
 from .conftest import PASSWORD
 
@@ -103,7 +105,8 @@ class TestRecipeModels:
 
     def test_favorite_and_cart_created(self, recipe, user):
         Favorite.objects.create(user=user, recipe=recipe)
-        ShoppingList.objects.create(user=user, recipe=recipe)
+        # ShoppingList.objects.create(user=user, recipe=recipe)
+        Purchase.objects.create(user=user, recipe=recipe)
         assert recipe.favorites.filter(user=user).exists()
         assert recipe.purchases.filter(user=user).exists()
 
@@ -116,7 +119,8 @@ class TestRelationUniqueness:
     ('user', 'recipe').
     """
 
-    @pytest.mark.parametrize('model', [Favorite, ShoppingList])
+    # @pytest.mark.parametrize('model', [Favorite, ShoppingList])
+    @pytest.mark.parametrize('model', [Favorite, Purchase])
     def test_unique_user_recipe(self, model):
         unique_pairs = {tuple(sorted(pair)) for pair
                         in model._meta.unique_together}

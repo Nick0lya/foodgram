@@ -1,7 +1,7 @@
 """Модели приложения recipes.
 
 Содержит модели User, Follow, Tag, Ingredient, Recipe, RecipeIngredient,
-UserRecipeBase, Favorite и ShoppingList.
+UserRecipeBase, Favorite и Purchase.
 """
 
 from django.contrib.auth.models import AbstractUser
@@ -110,8 +110,9 @@ class Tag(models.Model):
 
     name = models.CharField('Метка', max_length=32, unique=True)
     # slug = models.SlugField('Слаг', max_length=32, unique=True)
-    slug = models.SlugField(
-        'Адресный идентификатор', max_length=32, unique=True)
+    # slug = models.SlugField(
+    #     'Адресный идентификатор', max_length=32, unique=True)
+    slug = models.SlugField('Slug', max_length=32, unique=True)
 
     class Meta:
         verbose_name = 'Метка'
@@ -235,6 +236,7 @@ class UserRecipeBase(models.Model):
 
     class Meta:
         abstract = True
+        default_related_name = '%(class)ss'
         constraints = [
             models.UniqueConstraint(
                 fields=['user', 'recipe'],
@@ -250,12 +252,13 @@ class Favorite(UserRecipeBase):
     """Модель избранного."""
 
     class Meta(UserRecipeBase.Meta):
-        default_related_name = 'favorites'
+        # default_related_name = 'favorites'
         verbose_name = 'Избранное'
         verbose_name_plural = 'Избранное'
 
 
-class ShoppingList(UserRecipeBase):
+# class ShoppingList(UserRecipeBase):
+class Purchase(UserRecipeBase):
     """Модель списка покупок."""
 
     # user = models.ForeignKey(
@@ -272,6 +275,6 @@ class ShoppingList(UserRecipeBase):
     # )
 
     class Meta(UserRecipeBase.Meta):
-        default_related_name = 'purchases'
+        # default_related_name = 'purchases'
         verbose_name = 'Список покупок'
         verbose_name_plural = 'Списки покупок'

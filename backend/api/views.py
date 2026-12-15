@@ -33,8 +33,10 @@ from .serializers import (
     TagSerializer,
 )
 from .services import build_shopping_list_text
-from recipes.models import (Favorite, Follow, Ingredient, Recipe,
-                            RecipeIngredient, ShoppingList, Tag, User)
+# from recipes.models import (Favorite, Follow, Ingredient, Recipe,
+#                             RecipeIngredient, ShoppingList, Tag, User)
+from recipes.models import (Favorite, Follow, Ingredient, Purchase, Recipe,
+                            RecipeIngredient, Tag, User)
 
 
 class ExtendedUserViewSet(UserViewSet):
@@ -266,7 +268,8 @@ class RecipeViewSet(viewsets.ModelViewSet):
         return self._toggle_recipe_in_collection(
             request,
             pk,
-            model=ShoppingList,
+            # model=ShoppingList,
+            model=Purchase,
             added_msg='уже добавлен в список покупок',
             not_found_msg='Рецепт не в списке покупок',
         )
