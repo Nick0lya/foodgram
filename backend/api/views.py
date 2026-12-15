@@ -22,7 +22,8 @@ from rest_framework.response import Response
 
 from .filters import IngredientFilter, RecipeFilter
 from .pagination import RecipePagination
-from .permissions import IsAuthorOrReadOnly, UserPermission
+# from .permissions import IsAuthorOrReadOnly, UserPermission
+from .permissions import IsAuthorOrReadOnly
 from .serializers import (
     AvatarSerializer,
     SubscribedAuthorSerializer,
@@ -44,7 +45,13 @@ class ExtendedUserViewSet(UserViewSet):
 
     queryset = User.objects.all()
     pagination_class = RecipePagination
-    permission_classes = (UserPermission,)
+    # permission_classes = (UserPermission,)
+
+    def get_permissions(self):
+        """Для действия me требуется аутентификация."""
+        if self.action == 'me':
+            self.permission_classes = (IsAuthenticated,)
+        return super().get_permissions()
 
     @action(
         detail=False,
