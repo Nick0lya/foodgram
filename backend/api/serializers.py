@@ -196,7 +196,8 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
         queryset=Tag.objects.all(),
         many=True,
     )
-    image = Base64ImageField(required=True, allow_null=True)
+    # image = Base64ImageField(required=True, allow_null=True)
+    image = Base64ImageField(required=True)
     cooking_time = serializers.IntegerField(min_value=MIN_COOKING_TIME,)
 
     class Meta:
@@ -245,6 +246,14 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 {field_name: f'{label} не должны повторяться'}
             )
+
+    def validate_image(self, value):
+        """Отклоняет рецепт без изображения."""
+        if value is None:
+            raise serializers.ValidationError(
+                'Изображение обязательно.'
+            )
+        return value
 
     def validate(self, recipe_data):
         """Валидация данных рецепта."""

@@ -1,7 +1,7 @@
 """Команда загрузки тегов из JSON-файла."""
+from ._base_import import BaseImportCommand
 from recipes.models import Tag
 
-from ._base_import import BaseImportCommand
 
 
 class Command(BaseImportCommand):
@@ -9,7 +9,7 @@ class Command(BaseImportCommand):
 
     model = Tag
     default_file = 'data/tags.json'
-    fixture_name = 'тегов'
-    unique_fields = ('slug',)
-    update_fields = ('name',)
+    # fixture_name = 'тегов'
+    # unique_fields = ('slug',)
+    # update_fields = ('name',)
     help = 'Загрузка тегов (по умолчанию: data/tags.json)'

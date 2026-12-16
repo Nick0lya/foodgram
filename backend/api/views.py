@@ -5,8 +5,11 @@
 и коротких ссылок.
 """
 
+from io import BytesIO
+
 from django.db.models import Prefetch, Sum
 from django.http import FileResponse
+from django.shortcuts import get_object_or_404
 from django.template.backends.django import DjangoTemplates
 from django.urls import reverse
 from django.utils import timezone
@@ -117,14 +120,15 @@ class ExtendedUserViewSet(UserViewSet):
     def subscribe(self, request, id=None):
         """Подписка на автора и отписка от него."""
         if request.method == 'DELETE':
-            deleted, _ = Follow.objects.filter(
-                user=request.user,
-                author_id=id,
-            ).delete()
-            if not deleted:
-                raise ValidationError(
-                    {'errors': 'Вы не подписаны на этого автора'}
-                )
+            # deleted, _ = Follow.objects.filter(
+            #     user=request.user,
+            #     author_id=id,
+            # ).delete()
+            # if not deleted:
+            #     raise ValidationError(
+            #         {'errors': 'Вы не подписаны на этого автора'}
+            #     )
+            get_object_or_404(Follow, user=request.user, author_id=id).delete()
             return Response(status=status.HTTP_204_NO_CONTENT)
 
         # POST — подписка, здесь нужен объект автора
@@ -232,24 +236,26 @@ class RecipeViewSet(viewsets.ModelViewSet):
     )
     def get_short_link(self, request, pk=None):
         """Получение короткой ссылки на рецепт."""
-        url = reverse('recipes:recipe-short-link', kwargs={'pk': pk},)
-        return Response(
-            {'short-link': request.build_absolute_uri(url)}
-        )
+        # url = reverse('recipes:recipe-short-link', kwargs={'pk': pk},)
+        recipe = get_object_or_404(Recipe, pk=pk)
+        url = reverse('recipes:recipe-short-link', args=[recipe.pk])
+        return Response({'short-link': request.build_absolute_uri(url)})
 
-    def _toggle_recipe_in_collection(
-        self, request, pk, model, added_msg, not_found_msg
-    ):
+    # def _toggle_recipe_in_collection(
+    #     self, request, pk, model, added_msg, not_found_msg
+    # ):
+    def _toggle_recipe_in_collection(self, request, pk, model):
         """Общий алгоритм добавления/удаления из коллекции."""
         if request.method == 'DELETE':
-            deleted, _ = model.objects.filter(
-                user=request.user,
-                recipe_id=pk,
-            ).delete()
-            if not deleted:
-                raise ValidationError(
-                    {'errors': not_found_msg}
-                )
+            # deleted, _ = model.objects.filter(
+            #     user=request.user,
+            #     recipe_id=pk,
+            # ).delete()
+            # if not deleted:
+            #     raise ValidationError(
+            #         {'errors': not_found_msg}
+            #     )
+            get_object_or_404(model, user=request.user, recipe_id=pk).delete()
             return Response(status=status.HTTP_204_NO_CONTENT)
 
         recipe = self.get_object()
@@ -258,9 +264,10 @@ class RecipeViewSet(viewsets.ModelViewSet):
             recipe=recipe,
         )
         if not created:
+            collection = model._meta.verbose_name.lower()
             raise ValidationError(
                 {'errors': (
-                    f'Рецепт "{recipe.name}" {added_msg}'
+                    f'Рецепт "{recipe.name}" уже добавлен в {collection}'
                 )}
             )
         serializer = ShortRecipeSerializer(
@@ -282,8 +289,8 @@ class RecipeViewSet(viewsets.ModelViewSet):
             request,
             pk,
             model=Favorite,
-            added_msg='уже добавлен в избранное',
-            not_found_msg='Рецепт не в избранном',
+            # added_msg='уже добавлен в избранное',
+            # not_found_msg='Рецепт не в избранном',
         )
 
     @action(
@@ -299,8 +306,8 @@ class RecipeViewSet(viewsets.ModelViewSet):
             pk,
             # model=ShoppingList,
             model=Purchase,
-            added_msg='уже добавлен в список покупок',
-            not_found_msg='Рецепт не в списке покупок',
+            # added_msg='уже добавлен в список покупок',
+            # not_found_msg='Рецепт не в списке покупок',
         )
 
     @action(
@@ -351,11 +358,13 @@ class RecipeViewSet(viewsets.ModelViewSet):
             ],
             '',
         ])
-        response = FileResponse(
-            text,
+        return FileResponse(
+            # text,
+            BytesIO(text.encode('utf-8')),
             as_attachment=True,
             filename='shopping_list.txt',
-            content_type='text/plain; charset=utf-8',
+            # content_type='text/plain; charset=utf-8',
+            content_type='text/plain',
         )
-        response.set_headers(text)
-        return response
+        # response.set_headers(text)
+        # return response

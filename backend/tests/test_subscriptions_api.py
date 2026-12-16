@@ -47,7 +47,8 @@ class TestSubscribe:
 
     def test_unsubscribe_not_subscribed(self, user_client, author):
         response = user_client.delete(subscribe_url(author.id))
-        assert response.status_code == 400
+        # assert response.status_code == 400
+        assert response.status_code == 404
 
     def test_unsubscribe_anonymous(self, anon_client, author):
         assert anon_client.delete(subscribe_url(author.id)).status_code == 401

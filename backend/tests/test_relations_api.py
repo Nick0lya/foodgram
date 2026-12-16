@@ -39,8 +39,10 @@ class TestRelations:
         assert not model.objects.filter(user=user, recipe=recipe).exists()
 
     def test_remove_missing(self, user_client, recipe, relation):
+        # assert user_client.delete(
+        #     relation_url(recipe.id, relation)).status_code == 400
         assert user_client.delete(
-            relation_url(recipe.id, relation)).status_code == 400
+            relation_url(recipe.id, relation)).status_code == 404
 
     def test_anonymous(self, anon_client, recipe, relation):
         url = relation_url(recipe.id, relation)
