@@ -104,10 +104,10 @@ foodgram/
     docker compose exec backend python manage.py load_tags
     docker compose exec backend python manage.py load_ingredients
 
-Сайт откроется на [http://localhost](http://localhost),
-админка — на [http://localhost/admin/](http://localhost/admin/),
-спецификация API — на [http://localhost/api/docs/](http://localhost/api/docs/).
-
+Сайт откроется на [http://localhost](http://localhost),<br>
+админка — на [http://localhost/admin/](http://localhost/admin/),<br>
+спецификация API — на [http://localhost/api/docs/](http://localhost/api/docs/).<br>
+<br>
 [https://kittygram-nick.duckdns.org](https://kittygram-nick.duckdns.org)
 
 ---
@@ -168,15 +168,16 @@ foodgram/
 
 ## API
 Документация: [https://foodgram-nick.duckdns.org/api/docs/](https://foodgram-nick.duckdns.org/api/docs/)
+
 Основные эндпоинты:
-    GET/POST /api/users/ — пользователи
-    POST /api/auth/token/login/ — получение JWT
-    GET/POST /api/recipes/ — рецепты
-    POST /api/recipes/{id}/favorite/ — избранное
-    POST /api/recipes/{id}/shopping_cart/ — корзина
-    GET /api/recipes/download_shopping_cart/ — список покупок
-    POST /api/users/{id}/subscribe/ — подписка
+- `GET/POST /api/users/` — пользователи
+- `POST /api/auth/token/login/` — получение JWT
+- `GET/POST /api/recipes/` — рецепты
+- `POST /api/recipes/{id}/favorite/` — избранное
+- `POST /api/recipes/{id}/shopping_cart/` — корзина
+- `GET /api/recipes/download_shopping_cart/` — список покупок
+- `POST /api/users/{id}/subscribe/` — подписка
 
 ## Автор
-[Nick0lya](mailto:Nick0lya@mail.ru)
-Репозиторий: [https://github.com/Nick0lya/foodgram](https://github.com/Nick0lya/foodgram)
+- [Nick0lya](mailto:Nick0lya@mail.ru)
+- Репозиторий: [https://github.com/Nick0lya/foodgram](https://github.com/Nick0lya/foodgram)
