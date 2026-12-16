@@ -5,9 +5,11 @@
 и коротких ссылок.
 """
 
-from django.db.models import Prefetch
+from django.db.models import Prefetch, Sum
 from django.http import FileResponse
+from django.template.backends.django import DjangoTemplates
 from django.urls import reverse
+from django.utils import timezone
 from djoser.views import UserViewSet
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status, viewsets
@@ -33,11 +35,31 @@ from .serializers import (
     ShortRecipeSerializer,
     TagSerializer,
 )
-from .services import build_shopping_list_text
+# from .services import build_shopping_list_text
 # from recipes.models import (Favorite, Follow, Ingredient, Recipe,
 #                             RecipeIngredient, ShoppingList, Tag, User)
 from recipes.models import (Favorite, Follow, Ingredient, Purchase, Recipe,
                             RecipeIngredient, Tag, User)
+
+# Отдельный движок для текстовых отчётов: HTML-экранирование не нужно.
+text_engine = DjangoTemplates({
+    'NAME': 'text_reports',
+    'DIRS': [],
+    'APP_DIRS': False,
+    'OPTIONS': {'autoescape': False},
+})
+
+HEADER = text_engine.from_string(
+    'Список покупок от {{ date|date:"d.m.Y" }}'
+)
+INGREDIENT_LINE = text_engine.from_string(
+    '{{ num }}. {{ name|capfirst }} ({{ unit }}) — {{ amount }}'
+)
+RECIPE_LINE = text_engine.from_string(
+    '{{ num }}. «{{ name }}» — {{ author }}'
+    '{% if tags %} (теги: {{ tags }}){% endif %}'
+)
+SEPARATOR = '-' * 40
 
 
 class ExtendedUserViewSet(UserViewSet):
@@ -289,7 +311,46 @@ class RecipeViewSet(viewsets.ModelViewSet):
     )
     def download_shopping_cart(self, request):
         """Скачивание списка покупок в виде текстового файла."""
-        text = build_shopping_list_text(request.user)
+        # text = build_shopping_list_text(request.user)
+        items = request.user.purchases.select_related(
+            'recipe__author',
+        ).prefetch_related('recipe__tags')
+        recipes = [item.recipe for item in items]
+        ingredients = (
+            RecipeIngredient.objects.filter(recipe__in=recipes)
+            .values('ingredient__name', 'ingredient__measurement_unit')
+            .annotate(amount=Sum('amount'))
+            .order_by('ingredient__name')
+        )
+        # return '\n'.join([
+        text = '\n'.join([
+            HEADER.render({'date': timezone.localdate()}),
+            SEPARATOR,
+            'Продукты:',
+            *[
+                INGREDIENT_LINE.render({
+                    'num': num,
+                    'name': row['ingredient__name'],
+                    'unit': row['ingredient__measurement_unit'],
+                    'amount': row['amount'],
+                })
+                for num, row in enumerate(ingredients, start=1)
+            ],
+            SEPARATOR,
+            'Рецепты:',
+            *[
+                RECIPE_LINE.render({
+                    'num': num,
+                    'name': recipe.name,
+                    'author': recipe.author.username,
+                    'tags': ', '.join(
+                        tag.name for tag in recipe.tags.all()
+                    ),
+                })
+                for num, recipe in enumerate(recipes, start=1)
+            ],
+            '',
+        ])
         response = FileResponse(
             text,
             as_attachment=True,
