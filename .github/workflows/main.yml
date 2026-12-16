@@ -101,7 +101,7 @@ jobs:
 
       - name: Run deploy
         uses: appleboy/ssh-action@v1.0.3
-        timeout-minutes: 3
+        timeout-minutes: 10
         with:
           host: ${{ secrets.HOST }}
           username: ${{ secrets.USER }}
@@ -113,6 +113,7 @@ jobs:
             docker compose -p foodgram -f docker-compose.production.yml up -d --remove-orphans
             docker compose -p foodgram -f docker-compose.production.yml exec -T backend python manage.py migrate --noinput
             docker compose -p foodgram -f docker-compose.production.yml exec -T backend python manage.py collectstatic --noinput
+            docker compose -p foodgram -f docker-compose.production.yml up -d --force-recreate nginx
 
   send_message:
     name: Telegram notification
