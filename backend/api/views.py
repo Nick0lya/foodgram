@@ -13,36 +13,29 @@ from django.shortcuts import get_object_or_404
 from django.template.backends.django import DjangoTemplates
 from django.urls import reverse
 from django.utils import timezone
-from djoser.views import UserViewSet
 from django_filters.rest_framework import DjangoFilterBackend
+from djoser.views import UserViewSet
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import (
-    AllowAny,
-    IsAuthenticated,
-    IsAuthenticatedOrReadOnly,
+    AllowAny, IsAuthenticated, IsAuthenticatedOrReadOnly,
 )
 from rest_framework.response import Response
 
+from recipes.models import (
+    Favorite, Follow, Ingredient, Purchase, Recipe, RecipeIngredient, Tag,
+    User,
+)
+
 from .filters import IngredientFilter, RecipeFilter
 from .pagination import RecipePagination
-# from .permissions import IsAuthorOrReadOnly, UserPermission
 from .permissions import IsAuthorOrReadOnly
 from .serializers import (
-    AvatarSerializer,
-    SubscribedAuthorSerializer,
-    IngredientSerializer,
-    RecipeCreateUpdateSerializer,
-    RecipeReadSerializer,
-    ShortRecipeSerializer,
+    AvatarSerializer, IngredientSerializer, RecipeCreateUpdateSerializer,
+    RecipeReadSerializer, ShortRecipeSerializer, SubscribedAuthorSerializer,
     TagSerializer,
 )
-# from .services import build_shopping_list_text
-# from recipes.models import (Favorite, Follow, Ingredient, Recipe,
-#                             RecipeIngredient, ShoppingList, Tag, User)
-from recipes.models import (Favorite, Follow, Ingredient, Purchase, Recipe,
-                            RecipeIngredient, Tag, User)
 
 # Отдельный движок для текстовых отчётов: HTML-экранирование не нужно.
 text_engine = DjangoTemplates({
@@ -70,7 +63,6 @@ class ExtendedUserViewSet(UserViewSet):
 
     queryset = User.objects.all()
     pagination_class = RecipePagination
-    # permission_classes = (UserPermission,)
 
     def get_permissions(self):
         """Для действия me требуется аутентификация."""
@@ -120,14 +112,6 @@ class ExtendedUserViewSet(UserViewSet):
     def subscribe(self, request, id=None):
         """Подписка на автора и отписка от него."""
         if request.method == 'DELETE':
-            # deleted, _ = Follow.objects.filter(
-            #     user=request.user,
-            #     author_id=id,
-            # ).delete()
-            # if not deleted:
-            #     raise ValidationError(
-            #         {'errors': 'Вы не подписаны на этого автора'}
-            #     )
             get_object_or_404(Follow, user=request.user, author_id=id).delete()
             return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -236,25 +220,13 @@ class RecipeViewSet(viewsets.ModelViewSet):
     )
     def get_short_link(self, request, pk=None):
         """Получение короткой ссылки на рецепт."""
-        # url = reverse('recipes:recipe-short-link', kwargs={'pk': pk},)
         recipe = get_object_or_404(Recipe, pk=pk)
         url = reverse('recipes:recipe-short-link', args=[recipe.pk])
         return Response({'short-link': request.build_absolute_uri(url)})
 
-    # def _toggle_recipe_in_collection(
-    #     self, request, pk, model, added_msg, not_found_msg
-    # ):
     def _toggle_recipe_in_collection(self, request, pk, model):
         """Общий алгоритм добавления/удаления из коллекции."""
         if request.method == 'DELETE':
-            # deleted, _ = model.objects.filter(
-            #     user=request.user,
-            #     recipe_id=pk,
-            # ).delete()
-            # if not deleted:
-            #     raise ValidationError(
-            #         {'errors': not_found_msg}
-            #     )
             get_object_or_404(model, user=request.user, recipe_id=pk).delete()
             return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -289,8 +261,6 @@ class RecipeViewSet(viewsets.ModelViewSet):
             request,
             pk,
             model=Favorite,
-            # added_msg='уже добавлен в избранное',
-            # not_found_msg='Рецепт не в избранном',
         )
 
     @action(
@@ -304,10 +274,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
         return self._toggle_recipe_in_collection(
             request,
             pk,
-            # model=ShoppingList,
             model=Purchase,
-            # added_msg='уже добавлен в список покупок',
-            # not_found_msg='Рецепт не в списке покупок',
         )
 
     @action(
@@ -318,7 +285,6 @@ class RecipeViewSet(viewsets.ModelViewSet):
     )
     def download_shopping_cart(self, request):
         """Скачивание списка покупок в виде текстового файла."""
-        # text = build_shopping_list_text(request.user)
         items = request.user.purchases.select_related(
             'recipe__author',
         ).prefetch_related('recipe__tags')
@@ -329,7 +295,6 @@ class RecipeViewSet(viewsets.ModelViewSet):
             .annotate(amount=Sum('amount'))
             .order_by('ingredient__name')
         )
-        # return '\n'.join([
         text = '\n'.join([
             HEADER.render({'date': timezone.localdate()}),
             SEPARATOR,
@@ -359,12 +324,8 @@ class RecipeViewSet(viewsets.ModelViewSet):
             '',
         ])
         return FileResponse(
-            # text,
             BytesIO(text.encode('utf-8')),
             as_attachment=True,
             filename='shopping_list.txt',
-            # content_type='text/plain; charset=utf-8',
             content_type='text/plain',
         )
-        # response.set_headers(text)
-        # return response

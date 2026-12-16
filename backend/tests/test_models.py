@@ -2,10 +2,7 @@
 import pytest
 from django.db import IntegrityError
 
-# from recipes.models import (Favorite, Recipe, RecipeIngredient,
-#                             ShoppingList, User)
-from recipes.models import (Favorite, Purchase, Recipe, RecipeIngredient,
-                            User)
+from recipes.models import Favorite, Purchase, Recipe, RecipeIngredient, User
 
 from .conftest import PASSWORD
 
@@ -28,12 +25,6 @@ class TestUserModels:
             first_name='А', last_name='Б', password=PASSWORD)
         assert user.email == 'User@example.com'
 
-    # @pytest.mark.parametrize('field', ['email', 'username'])
-    # def test_required_fields(self, field):
-    #     data = dict(email='a@example.com', username='a', password=PASSWORD)
-    #     data[field] = ''
-    #     with pytest.raises(ValueError):
-    #         User.objects.create_user(**data)
     def test_required_fields(self, django_user_model):
         """Проверка обязательности полей."""
         with pytest.raises(ValueError):
@@ -105,7 +96,6 @@ class TestRecipeModels:
 
     def test_favorite_and_cart_created(self, recipe, user):
         Favorite.objects.create(user=user, recipe=recipe)
-        # ShoppingList.objects.create(user=user, recipe=recipe)
         Purchase.objects.create(user=user, recipe=recipe)
         assert recipe.favorites.filter(user=user).exists()
         assert recipe.purchases.filter(user=user).exists()
@@ -119,7 +109,6 @@ class TestRelationUniqueness:
     ('user', 'recipe').
     """
 
-    # @pytest.mark.parametrize('model', [Favorite, ShoppingList])
     @pytest.mark.parametrize('model', [Favorite, Purchase])
     def test_unique_user_recipe(self, model):
         unique_pairs = {tuple(sorted(pair)) for pair

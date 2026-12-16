@@ -3,8 +3,7 @@ import pytest
 
 from recipes.models import Follow
 
-from .conftest import (PAGINATION_FIELDS, SHORT_RECIPE_FIELDS,
-                       SUBSCRIBE_FIELDS)
+from .conftest import PAGINATION_FIELDS, SHORT_RECIPE_FIELDS, SUBSCRIBE_FIELDS
 
 pytestmark = pytest.mark.django_db
 
@@ -47,7 +46,6 @@ class TestSubscribe:
 
     def test_unsubscribe_not_subscribed(self, user_client, author):
         response = user_client.delete(subscribe_url(author.id))
-        # assert response.status_code == 400
         assert response.status_code == 404
 
     def test_unsubscribe_anonymous(self, anon_client, author):

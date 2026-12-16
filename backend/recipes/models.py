@@ -4,12 +4,10 @@
 UserRecipeBase, Favorite и Purchase.
 """
 
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
-
-from django.conf import settings
-
 
 MIN_COOKING_TIME = 1
 MIN_INGREDIENT_AMOUNT = 1
@@ -28,10 +26,7 @@ class User(AbstractUser):
         max_length=150,
         validators=[
             RegexValidator(
-                # regex=r'^[a-zA-Z0-9.@+-_]+$',
                 regex=settings.USERNAME_VALIDATOR_REGEX,
-                # message=('Никнейм может содержать только '
-                #          'латинские буквы, цифры и символы @/./+/-/_'),
             ),
         ]
     )
@@ -48,14 +43,6 @@ class User(AbstractUser):
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username', 'first_name', 'last_name']
-
-    # def save(self, *args, **kwargs):
-    #     """Проверка обязательных полей перед сохранением."""
-    #     if not self.email:
-    #         raise ValueError('Поле email обязательно.')
-    #     if not self.username:
-    #         raise ValueError('Поле username обязательно.')
-    #     super().save(*args, **kwargs)
 
     class Meta:
         verbose_name = 'Пользователь'
@@ -78,7 +65,6 @@ class Follow(models.Model):
     author = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
-        # related_name='author_followers',  # вернет всех подписчиков автора
         related_name='author_subscriptions',
         verbose_name='Автор',
     )
@@ -109,9 +95,6 @@ class Tag(models.Model):
     """Модель метки."""
 
     name = models.CharField('Метка', max_length=32, unique=True)
-    # slug = models.SlugField('Слаг', max_length=32, unique=True)
-    # slug = models.SlugField(
-    #     'Адресный идентификатор', max_length=32, unique=True)
     slug = models.SlugField('Slug', max_length=32, unique=True)
 
     class Meta:
@@ -252,29 +235,13 @@ class Favorite(UserRecipeBase):
     """Модель избранного."""
 
     class Meta(UserRecipeBase.Meta):
-        # default_related_name = 'favorites'
         verbose_name = 'Избранное'
         verbose_name_plural = 'Избранное'
 
 
-# class ShoppingList(UserRecipeBase):
 class Purchase(UserRecipeBase):
     """Модель списка покупок."""
 
-    # user = models.ForeignKey(
-    #     User,
-    #     on_delete=models.CASCADE,
-    #     related_name='shopping_list',
-    #     verbose_name='Пользователь',
-    # )
-    # recipe = models.ForeignKey(
-    #     Recipe,
-    #     on_delete=models.CASCADE,
-    #     related_name='purchases',
-    #     verbose_name='Рецепт',
-    # )
-
     class Meta(UserRecipeBase.Meta):
-        # default_related_name = 'purchases'
         verbose_name = 'Список покупок'
         verbose_name_plural = 'Списки покупок'

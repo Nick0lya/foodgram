@@ -85,12 +85,6 @@ class TestLoadIngredients:
         assert Ingredient.objects.get(name='Соль').measurement_unit == 'г'
 
     def test_skips_existing(self, tmp_path, ingredient):
-        # path = self._write(
-        #     tmp_path, [{'name': 'Соль', 'measurement_unit': 'г'}])
-        # call_command('load_ingredients', f'--file={path}', '--clear',
-        #              stdout=io.StringIO())
-        # assert Ingredient.objects.count() == 1
-        # assert not Ingredient.objects.filter(name=ingredient.name).exists()
         path = self._write(tmp_path, [
             {'name': ingredient.name, 'measurement_unit': 'г'},
             {'name': 'Соль', 'measurement_unit': 'г'},
@@ -101,11 +95,7 @@ class TestLoadIngredients:
         assert Ingredient.objects.filter(name=ingredient.name).exists()
 
     def test_missing_file_reports_error(self, tmp_path):
-        # out = io.StringIO()
         missing_file = tmp_path / 'nope.json'
-        # call_command('load_ingredients', f'--file={missing_file}',
-        #              stdout=out,)
-        # assert 'не найден' in out.getvalue()
         with pytest.raises(FileNotFoundError):
             call_command(
                 'load_ingredients',
@@ -135,6 +125,5 @@ class TestLoadTags:
         path = self._write(tmp_path, [{'name': 'Новое имя', 'slug': tag.slug}])
         call_command('load_tags', f'--file={path}', stdout=io.StringIO())
         tag.refresh_from_db()
-        # assert tag.name == 'Новое имя'
         assert tag.name != 'Новое имя'
         assert Tag.objects.count() == 1

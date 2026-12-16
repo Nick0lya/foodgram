@@ -1,10 +1,11 @@
 """CRUD рецептов, контракт ответа и права доступа."""
 import json
+
 import pytest
 
 from recipes.models import Recipe
 
-from .conftest import (PAGINATION_FIELDS, RECIPE_FIELDS, USER_FIELDS)
+from .conftest import PAGINATION_FIELDS, RECIPE_FIELDS, USER_FIELDS
 
 pytestmark = pytest.mark.django_db
 

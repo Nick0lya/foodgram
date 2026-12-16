@@ -1,6 +1,7 @@
 """Команда загрузки ингредиентов из JSON-файла."""
-from ._base_import import BaseImportCommand
 from recipes.models import Ingredient
+
+from ._base_import import BaseImportCommand
 
 
 class Command(BaseImportCommand):
@@ -8,7 +9,4 @@ class Command(BaseImportCommand):
 
     model = Ingredient
     default_file = 'data/ingredients.json'
-    # fixture_name = 'ингредиентов'
-    # unique_fields = ('name',)
-    # update_fields = ('measurement_unit',)
     help = 'Загрузка ингредиентов (по умолчанию: data/ingredients.json)'

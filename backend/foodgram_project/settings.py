@@ -14,7 +14,6 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 PAGINATE_SIZE = int(os.getenv('PAGINATE_SIZE', default=10))
 load_dotenv(BASE_DIR / '.env')
 
-# USERNAME_VALIDATOR_REGEX = r'^[a-zA-Z0-9.@+-_]+$'
 USERNAME_VALIDATOR_REGEX = r'^[\w.@+-]+\Z'
 
 # --- Базовые настройки -----------------------------------------------------

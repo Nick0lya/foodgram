@@ -1,7 +1,6 @@
 """Избранное и список покупок, выгрузка списка покупок."""
 import pytest
 
-# from recipes.models import Favorite, ShoppingList
 from recipes.models import Favorite, Purchase
 
 from .conftest import SHORT_RECIPE_FIELDS
@@ -34,13 +33,10 @@ class TestRelations:
         user_client.post(relation_url(recipe.id, relation))
         assert user_client.delete(
             relation_url(recipe.id, relation)).status_code == 204
-        # model = Favorite if relation == 'favorite' else ShoppingList
         model = Favorite if relation == 'favorite' else Purchase
         assert not model.objects.filter(user=user, recipe=recipe).exists()
 
     def test_remove_missing(self, user_client, recipe, relation):
-        # assert user_client.delete(
-        #     relation_url(recipe.id, relation)).status_code == 400
         assert user_client.delete(
             relation_url(recipe.id, relation)).status_code == 404
 

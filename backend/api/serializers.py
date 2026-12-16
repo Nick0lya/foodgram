@@ -1,17 +1,14 @@
 """Сериализаторы для моделей проекта."""
 from collections import Counter
 
-from rest_framework import serializers
-
 from djoser.serializers import UserSerializer
 from drf_extra_fields.fields import Base64ImageField
+from rest_framework import serializers
 
-# from recipes.models import (Follow, Ingredient, Recipe,
-#                             RecipeIngredient, Tag, User,
-#                             MIN_COOKING_TIME, MIN_INGREDIENT_AMOUNT)
-from recipes.models import (Favorite, Follow, Ingredient, Purchase, Recipe,
-                            RecipeIngredient, Tag, User,
-                            MIN_COOKING_TIME, MIN_INGREDIENT_AMOUNT)
+from recipes.models import (
+    MIN_COOKING_TIME, MIN_INGREDIENT_AMOUNT, Favorite, Follow, Ingredient,
+    Purchase, Recipe, RecipeIngredient, Tag, User,
+)
 
 
 class UserWithSubscriptionSerializer(UserSerializer):
@@ -21,7 +18,6 @@ class UserWithSubscriptionSerializer(UserSerializer):
 
     class Meta(UserSerializer.Meta):
         model = User
-        # fields = UserSerializer.Meta.fields + ('is_subscribed', 'avatar',)
         fields = [*UserSerializer.Meta.fields, 'is_subscribed', 'avatar']
         read_only_fields = fields
 
@@ -48,10 +44,6 @@ class SubscribedAuthorSerializer(UserWithSubscriptionSerializer):
     )
 
     class Meta(UserWithSubscriptionSerializer.Meta):
-        # fields = (
-        #     UserWithSubscriptionSerializer.Meta.fields
-        #     + ('recipes', 'recipes_count')
-        # )
         fields = [
             *UserWithSubscriptionSerializer.Meta.fields,
             'recipes', 'recipes_count',
@@ -60,8 +52,6 @@ class SubscribedAuthorSerializer(UserWithSubscriptionSerializer):
 
     def get_recipes(self, author):
         """Получает рецепты автора с учетом параметра recipes_limit."""
-        from api.serializers import ShortRecipeSerializer
-
         request = self.context.get('request')
         recipes_limit = None
         if request:
@@ -97,7 +87,6 @@ class IngredientSerializer(serializers.ModelSerializer):
         fields = ('id', 'name', 'measurement_unit')
 
 
-# class IngredientInRecipeSerializer(serializers.ModelSerializer):
 class IngredientInRecipeReadSerializer(serializers.ModelSerializer):
     """Сериализатор для ингредиентов, вложенных в рецепт."""
 
@@ -120,7 +109,6 @@ class RecipeReadSerializer(serializers.ModelSerializer):
 
     tags = TagSerializer(many=True, read_only=True)
     author = UserWithSubscriptionSerializer(read_only=True)
-    # ingredients = IngredientInRecipeSerializer(
     ingredients = IngredientInRecipeReadSerializer(
         source='recipe_ingredients',
         many=True,
@@ -145,17 +133,9 @@ class RecipeReadSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    # def _is_in_user_collection(self, recipe, collection):
     def _is_in_user_collection(self, recipe, collection_model):
         """Проверяет, есть ли рецепт в коллекции пользователя."""
         request = self.context.get('request')
-        # return bool(
-        #     request is not None
-        #     and not request.user.is_anonymous
-        #     and getattr(recipe, collection).filter(
-        #         user=request.user
-        #     ).exists()
-        # )
         return bool(
             request is not None
             and not request.user.is_anonymous
@@ -167,12 +147,10 @@ class RecipeReadSerializer(serializers.ModelSerializer):
 
     def get_is_favorited(self, recipe):
         """Проверяет, находится ли рецепт в избранном."""
-        # return self._is_in_user_collection(recipe, 'favorites')
         return self._is_in_user_collection(recipe, Favorite)
 
     def get_is_in_shopping_cart(self, recipe):
         """Проверяет, находится ли рецепт в списке покупок."""
-        # return self._is_in_user_collection(recipe, 'purchases')
         return self._is_in_user_collection(recipe, Purchase)
 
 
@@ -196,7 +174,6 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
         queryset=Tag.objects.all(),
         many=True,
     )
-    # image = Base64ImageField(required=True, allow_null=True)
     image = Base64ImageField(required=True)
     cooking_time = serializers.IntegerField(min_value=MIN_COOKING_TIME,)
 
@@ -205,14 +182,12 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
         fields = (
             'id',
             'tags',
-            # 'author',
             'ingredients',
             'name',
             'image',
             'text',
             'cooking_time',
         )
-        # read_only_fields = ('author',)
 
     def to_representation(self, instance):
         """Представляет сохранённый объект через RecipeReadSerializer."""
@@ -220,25 +195,8 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
             instance, context=self.context
         ).data
 
-    # def _check_duplicates(self, items, get_id, get_name, field_name, label):
     def _check_duplicates(self, items, get_id, field_name, label):
         """Проверяет список элементов на дубликаты."""
-        # ids = [get_id(item) for item in items]
-        # if len(ids) == len(set(ids)):
-        #     return
-        # seen = set()
-        # duplicates = set()
-        # for item in items:
-        #     item_id = get_id(item)
-        #     if item_id in seen:
-        #         duplicates.add(get_name(item))
-        #     seen.add(item_id)
-        # raise serializers.ValidationError(
-        #     {field_name: (
-        #         f'{label} не должны повторяться: '
-        #         f'{", ".join(sorted(duplicates))}'
-        #     )}
-        # )
         if any(
             count > 1
             for count in Counter(get_id(item) for item in items).values()
@@ -269,13 +227,6 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
                 {'ingredients': 'Добавьте хотя бы один ингредиент'}
             )
 
-        # self._check_duplicates(
-        #     tags,
-        #     get_id=lambda tag: tag.id,
-        #     get_name=lambda tag: tag.name,
-        #     field_name='tags',
-        #     label='Теги',
-        # )
         self._check_duplicates(
             tags,
             get_id=lambda tag: tag.id,
@@ -283,13 +234,6 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
             label='Теги',
         )
 
-        # self._check_duplicates(
-        #     ingredients,
-        #     get_id=lambda item: item['id'].id,
-        #     get_name=lambda item: item['id'].name,
-        #     field_name='ingredients',
-        #     label='Ингредиенты',
-        # )
         self._check_duplicates(
             ingredients,
             get_id=lambda item: item['id'].id,
@@ -322,12 +266,6 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
 
     def update(self, instance, validated_data):
         """Обновляет рецепт, его теги и ингредиенты."""
-        # ingredients_data = validated_data.pop('ingredients', None)
-        # recipe = super().update(instance, validated_data)
-        # if ingredients_data:
-        #     instance.recipe_ingredients.all().delete()
-        #     self.create_ingredients(instance, ingredients_data)
-        # return recipe
         ingredients_data = validated_data.pop('ingredients')
         tags = validated_data.pop('tags')
         instance.tags.set(tags)

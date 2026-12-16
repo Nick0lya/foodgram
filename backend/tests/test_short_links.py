@@ -1,7 +1,6 @@
 """Тесты коротких ссылок на рецепты."""
 import pytest
 
-
 pytestmark = pytest.mark.django_db
 
 
