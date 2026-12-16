@@ -103,12 +103,12 @@ foodgram/
     docker compose exec backend python manage.py createsuperuser
     docker compose exec backend python manage.py load_tags
     docker compose exec backend python manage.py load_ingredients
---
-    [Сайт откроется на http://localhost](http://localhost),
-    [админка — на http://localhost/admin/](http://localhost/admin/),
-    [спецификация API — на http://localhost/api/docs/](http://localhost/api/docs/).
 
-    [https://kittygram-nick.duckdns.org](https://kittygram-nick.duckdns.org)
+Сайт откроется на [http://localhost](http://localhost),
+админка — на [http://localhost/admin/](http://localhost/admin/),
+спецификация API — на [http://localhost/api/docs/](http://localhost/api/docs/).
+
+[https://kittygram-nick.duckdns.org](https://kittygram-nick.duckdns.org)
 
 ---
 
@@ -167,7 +167,7 @@ foodgram/
 
 
 ## API
-[Документация: https://foodgram-nick.duckdns.org/api/docs/](https://foodgram-nick.duckdns.org/api/docs/)
+Документация: [https://foodgram-nick.duckdns.org/api/docs/](https://foodgram-nick.duckdns.org/api/docs/)
 Основные эндпоинты:
     GET/POST /api/users/ — пользователи
     POST /api/auth/token/login/ — получение JWT
@@ -178,5 +178,5 @@ foodgram/
     POST /api/users/{id}/subscribe/ — подписка
 
 ## Автор
-[Nick0lya](Nick0lya@mail.ru)
-[Репозиторий: https://github.com/Nick0lya/foodgram](https://github.com/Nick0lya/foodgram)
+[Nick0lya](mailto:Nick0lya@mail.ru)
+Репозиторий: [https://github.com/Nick0lya/foodgram](https://github.com/Nick0lya/foodgram)
