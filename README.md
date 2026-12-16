@@ -80,7 +80,6 @@ foodgram/
 ## Локальный запуск
 
 ### 1. Клонировать репозиторий
-
     '''Bash
     git clone https://github.com/Nick0lya/foodgram.git
     cd foodgram
@@ -102,54 +101,52 @@ foodgram/
     '''Bash
     docker compose exec backend python manage.py migrate
     docker compose exec backend python manage.py createsuperuser
-    docker compose exec backend python manage.py load_users
-    docker compose exec backend python manage.py load_tags --clear
-    docker compose exec backend python manage.py load_ingredients --clear
-    docker compose exec backend python manage.py load_recipes --clear
+    docker compose exec backend python manage.py load_tags
+    docker compose exec backend python manage.py load_ingredients
+--
+    [Сайт откроется на http://localhost](http://localhost),
+    [админка — на http://localhost/admin/](http://localhost/admin/),
+    [спецификация API — на http://localhost/api/docs/](http://localhost/api/docs/).
 
-    Сайт откроется на http://localhost,
-    админка — на http://localhost/admin/,
-    спецификация API — на http://localhost/api/docs/.
+    [https://kittygram-nick.duckdns.org](https://kittygram-nick.duckdns.org)
 
 ---
 
 ## Деплой на сервер
 Проект развёрнут на VPS через GitHub Actions. Схема:
+
     Internet → внешний nginx (HTTPS, DuckDNS)
                 ↓
             foodgram-proxy (Docker, 127.0.0.1:8080)
                 ↓
             foodgram-backend (gunicorn) + foodgram-db (PostgreSQL)
 
+### 1. Клонировать репозиторий
+    '''Bash
+    git clone https://github.com/Nick0lya/foodgram.git ~/foodgram
+    cd foodgram
 
 **Подготовка сервера (один раз)**
-### Установить Docker
-curl -fsSL https://get.docker.com | sh
-sudo usermod -aG docker $USER
+### 2. Создать каталог и .env
 
-### Создать каталог и .env
-mkdir -p ~/foodgram/data ~/foodgram/docs
-nano ~/foodgram/.env   # заполнить по образцу infra/.env.example
-chmod 600 ~/foodgram/.env
+### 3. Настройка GitHub Secrets
+    Secret              Значение
+    DOCKER_USERNAME     логин Docker Hub
+    DOCKER_PASSWORD     Access Token Docker Hub
+    HOST                IP сервера
+    USER                SSH-пользователь
+    SSH_KEY             приватный SSH-ключ
+    TELEGRAM_TO         chat ID для уведомлений
+    TELEGRAM_TOKEN      токен Telegram-бота
 
-### Настройка GitHub Secrets
-Secret              Значение
-DOCKER_USERNAME     логин Docker Hub
-DOCKER_PASSWORD     Access Token Docker Hub
-HOST                IP сервера
-USER                SSH-пользователь
-SSH_KEY             приватный SSH-ключ
-TELEGRAM_TO         chat ID для уведомлений
-TELEGRAM_TOKEN      токен Telegram-бота
-
-После push в ветку main GitHub Actions автоматически:
-Прогонит pytest на Python 3.10, 3.11 и 3.12
-Соберёт и запушит образы в Docker Hub
-Скопирует конфиги на сервер и перезапустит контейнеры
-Отправит уведомление в Telegram
+    После push в ветку main GitHub Actions автоматически:
+    Прогонит pytest на Python 3.10, 3.11 и 3.12
+    Соберёт и запушит образы в Docker Hub
+    Скопирует конфиги на сервер и перезапустит контейнеры
+    Отправит уведомление в Telegram
 
 ## Тестирование
-### Pytest (156 тестов)
+### Pytest (155 тестов)
     '''Bash
     cd backend
     pip install -r requirements-dev.txt
@@ -170,7 +167,7 @@ TELEGRAM_TOKEN      токен Telegram-бота
 
 
 ## API
-Документация: https://foodgram-nick.duckdns.org/api/docs/
+[Документация: https://foodgram-nick.duckdns.org/api/docs/](https://foodgram-nick.duckdns.org/api/docs/)
 Основные эндпоинты:
     GET/POST /api/users/ — пользователи
     POST /api/auth/token/login/ — получение JWT
@@ -181,5 +178,5 @@ TELEGRAM_TOKEN      токен Telegram-бота
     POST /api/users/{id}/subscribe/ — подписка
 
 ## Автор
-Nick0lya
-Репозиторий: https://github.com/Nick0lya/foodgram
+[Nick0lya](Nick0lya@mail.ru)
+[Репозиторий: https://github.com/Nick0lya/foodgram](https://github.com/Nick0lya/foodgram)
