@@ -197,12 +197,27 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
 
     def _check_duplicates(self, items, get_id, field_name, label):
         """Проверяет список элементов на дубликаты."""
-        if any(
-            count > 1
-            for count in Counter(get_id(item) for item in items).values()
-        ):
+        # if any(
+        #     count > 1
+        #     for count in Counter(get_id(item) for item in items).values()
+        # ):
+        #     raise serializers.ValidationError(
+        #         {field_name: f'{label} не должны повторяться'}
+        #     )
+        counts = Counter(get_id(item) for item in items)
+        duplicates = [
+            str(item_id)
+            for item_id, count in counts.items()
+            if count > 1
+        ]
+        if duplicates:
             raise serializers.ValidationError(
-                {field_name: f'{label} не должны повторяться'}
+                {
+                    field_name: (
+                        f'{label} не должны повторяться: '
+                        f'{", ".join(duplicates)}'
+                    )
+                }
             )
 
     def validate_image(self, value):

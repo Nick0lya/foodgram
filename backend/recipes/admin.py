@@ -4,10 +4,8 @@ from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.db.models import Count
 from django.utils.safestring import mark_safe
 
-from .models import (
-    Favorite, Follow, Ingredient, Purchase, Recipe, RecipeIngredient, Tag,
-    User,
-)
+from .models import (Favorite, Follow, Ingredient, Purchase, Recipe,
+                     RecipeIngredient, Tag, User,)
 
 
 class RecipesCountMixin:
@@ -63,59 +61,77 @@ class CookingTimeFilter(admin.SimpleListFilter):
     title = 'Время приготовления'
     parameter_name = 'cooking_time_bin'
 
-    def __init__(self, request, params, model, model_admin):
-        """Вычисляет пороги по текущему набору рецептов."""
-        recipes = model_admin.get_queryset(request)
-        times = list(
-            recipes.order_by('cooking_time')
-            .values_list('cooking_time', flat=True)
-        )
-        if times:
-            count = len(times)
-            self.min_cooking_time = times[0]
-            self.fast_limit = times[count // 3]
-            self.medium_limit = times[2 * count // 3]
-            self.max_cooking_time = times[-1]
-        else:
-            self.min_cooking_time = None
-            self.fast_limit = None
-            self.medium_limit = None
-            self.max_cooking_time = None
-        super().__init__(request, params, model, model_admin)
+    # def __init__(self, request, params, model, model_admin):
+    #     """Вычисляет пороги по текущему набору рецептов."""
+    #     recipes = model_admin.get_queryset(request)
+    #     times = list(
+    #         recipes.order_by('cooking_time')
+    #         .values_list('cooking_time', flat=True)
+    #     )
+    #     if times:
+    #         count = len(times)
+    #         self.min_cooking_time = times[0]
+    #         self.fast_limit = times[count // 3]
+    #         self.medium_limit = times[2 * count // 3]
+    #         self.max_cooking_time = times[-1]
+    #     else:
+    #         self.min_cooking_time = None
+    #         self.fast_limit = None
+    #         self.medium_limit = None
+    #         self.max_cooking_time = None
+    #     super().__init__(request, params, model, model_admin)
 
-    def get_ranges(self):
-        """Диапазоны времени приготовления для вариантов фильтра."""
-        if self.fast_limit is None:
-            return {}
-        return {
-            'fast': (self.min_cooking_time, self.fast_limit),
-            'medium': (self.fast_limit + 1, self.medium_limit),
-            'long': (self.medium_limit + 1, self.max_cooking_time),
-        }
+    # def get_ranges(self):
+    #     """Диапазоны времени приготовления для вариантов фильтра."""
+    #     if self.fast_limit is None:
+    #         return {}
+    #     return {
+    #         'fast': (self.min_cooking_time, self.fast_limit),
+    #         'medium': (self.fast_limit + 1, self.medium_limit),
+    #         'long': (self.medium_limit + 1, self.max_cooking_time),
+    #     }
 
     def lookups(self, request, model_admin):
         """Возвращает варианты фильтра с количеством рецептов."""
-        if self.fast_limit is None:
-            return []
+        # if self.fast_limit is None:
+        #     return []
         recipes = model_admin.get_queryset(request)
-        ranges = self.get_ranges()
-        fast = recipes.filter(cooking_time__range=ranges['fast']).count()
+        times = (
+            recipes.order_by('cooking_time')
+            .values_list('cooking_time', flat=True)
+        )
+        self.ranges = {}
+        if len(set(times)) < 3:
+            return []
+        count = len(times)
+        min_cooking_time = times[0]
+        fast_limit = times[count // 3]
+        medium_limit = times[2 * count // 3]
+        max_cooking_time = times[count - 1]
+        self.ranges = {
+            'fast': (min_cooking_time, fast_limit),
+            'medium': (fast_limit + 1, medium_limit),
+            'long': (medium_limit + 1, max_cooking_time),
+        }
+        fast = recipes.filter(
+            cooking_time__range=self.ranges['fast']).count()
         medium = recipes.filter(
-            cooking_time__range=ranges['medium']).count()
-        long_ = recipes.filter(cooking_time__range=ranges['long']).count()
+            cooking_time__range=self.ranges['medium']).count()
+        long_ = recipes.filter(
+            cooking_time__range=self.ranges['long']).count()
         return [
-            ('fast', f'быстрые, до {self.fast_limit} мин ({fast})'),
-            ('medium', f'средние, до {self.medium_limit} мин ({medium})'),
-            ('long', f'долгие, больше {self.medium_limit} мин ({long_})'),
+            ('fast', f'быстрые, до {fast_limit} мин ({fast})'),
+            ('medium', f'средние, до {medium_limit} мин ({medium})'),
+            ('long', f'долгие, больше {medium_limit} мин ({long_})'),
         ]
 
     def queryset(self, request, recipes):
         """Фильтрует рецепты по выбранному диапазону времени."""
-        ranges = self.get_ranges()
+        # ranges = self.get_ranges()
         value = self.value()
-        if value not in ranges:
+        if value not in self.ranges:
             return recipes
-        return recipes.filter(cooking_time__range=ranges[value])
+        return recipes.filter(cooking_time__range=self.ranges[value])
 
 
 class HasRecipesFilter(HasRelatedObjectsFilter):

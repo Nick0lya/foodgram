@@ -4,7 +4,7 @@
 
 Проект выполнен в рамках курса **Python-разработчик** от Яндекс Практикума.
 
-**Демо:** <https://foodgram-nick.duckdns.org>
+**Демо:** [<https://foodgram-nick.duckdns.org>](https://foodgram-nick.duckdns.org)
 
 ---
 
@@ -19,7 +19,7 @@
 - API-документация в формате Redoc
 - Полная контейнеризация (Docker Compose)
 - Автоматический CI/CD через GitHub Actions
-- Автотесты: 156 pytest + 222 Postman
+- Автотесты: 155 pytest + 222 Postman
 
 ---
 
@@ -80,35 +80,39 @@ foodgram/
 ## Локальный запуск
 
 ### 1. Клонировать репозиторий
-    '''Bash
+    ```Bash
     git clone https://github.com/Nick0lya/foodgram.git
     cd foodgram
+    ```
 
 ### 2. Создать .env в папке infra/
-    '''Bash
+    ```Bash
     cp infra/.env.example infra/.env
     # отредактировать SECRET_KEY, пароли БД и т.д.
+    ```
 
 ### 3. Запустить стек
-    '''Bash
+    ```Bash
     cd infra
     docker compose up -d
+    ```
 
 ***При выполнении этой команды контейнер frontend, описанный в docker-compose.yml, подготовит файлы, необходимые для работы фронтенд-приложения, а затем прекратит свою работу.***
 
 
 ### 4. Инициализация БД
-    '''Bash
+    ```Bash
     docker compose exec backend python manage.py migrate
     docker compose exec backend python manage.py createsuperuser
     docker compose exec backend python manage.py load_tags
     docker compose exec backend python manage.py load_ingredients
+    ```
 
-Сайт откроется на [http://localhost](http://localhost),<br>
-админка — на [http://localhost/admin/](http://localhost/admin/),<br>
-спецификация API — на [http://localhost/api/docs/](http://localhost/api/docs/).<br>
-<br>
-[https://kittygram-nick.duckdns.org](https://kittygram-nick.duckdns.org)
+Сайт откроется на [http://localhost](http://localhost),  
+админка — на [http://localhost/admin/](http://localhost/admin/),  
+спецификация API — на [http://localhost/api/docs/](http://localhost/api/docs/).  
+  
+[https://foodgram-nick.duckdns.org](https://foodgram-nick.duckdns.org)
 
 ---
 

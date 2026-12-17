@@ -96,12 +96,19 @@ class TestLoadIngredients:
 
     def test_missing_file_reports_error(self, tmp_path):
         missing_file = tmp_path / 'nope.json'
-        with pytest.raises(FileNotFoundError):
-            call_command(
-                'load_ingredients',
-                f'--file={missing_file}',
-                stdout=io.StringIO(),
-            )
+        # with pytest.raises(FileNotFoundError):
+        #     call_command(
+        #         'load_ingredients',
+        #         f'--file={missing_file}',
+        #         stdout=io.StringIO(),
+        #     )
+        out = io.StringIO()
+        call_command(
+            'load_ingredients',
+            f'--file={missing_file}',
+            stdout=out,
+        )
+        assert 'не найден' in out.getvalue()
         assert Ingredient.objects.count() == 0
 
 

@@ -22,17 +22,45 @@ class BaseImportCommand(BaseCommand):
 
     def handle(self, *args, **options):
         """Читает JSON и создаёт объекты модели одним запросом."""
-        file_path = settings.BASE_DIR / options['file']
-        with open(file_path, 'r', encoding='utf-8') as f:
-            data = json.load(f)
+        # file_path = settings.BASE_DIR / options['file']
+        # with open(file_path, 'r', encoding='utf-8') as f:
+        #     data = json.load(f)
+        #
+        # objects = [self.model(**item) for item in data]
+        # self.model.objects.bulk_create(objects, ignore_conflicts=True)
+        #
+        # self.stdout.write(
+        #     self.style.SUCCESS(
+        #         f'Загружено записей '
+        #         f'({self.model._meta.verbose_name_plural.lower()}): '
+        #         f'{len(objects)}'
+        #     )
+        # )
+        try:
+            file_path = settings.BASE_DIR / options['file']
+            with open(file_path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
 
-        objects = [self.model(**item) for item in data]
-        self.model.objects.bulk_create(objects, ignore_conflicts=True)
-
-        self.stdout.write(
-            self.style.SUCCESS(
-                f'Загружено записей '
-                f'({self.model._meta.verbose_name_plural.lower()}): '
-                f'{len(objects)}'
+            objects = [self.model(**item) for item in data]
+            before_count = self.model.objects.count()
+            self.model.objects.bulk_create(
+                objects,
+                ignore_conflicts=True,
             )
-        )
+            created_count = self.model.objects.count() - before_count
+
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f'Загружено записей '
+                    f'({self.model._meta.verbose_name_plural.lower()}): '
+                    f'{created_count}'
+                )
+            )
+        except FileNotFoundError:
+            self.stdout.write(
+                self.style.ERROR(f'Файл {file_path} не найден')
+            )
+        except Exception as error:
+            self.stdout.write(
+                self.style.ERROR(f'Ошибка загрузки: {error}')
+            )

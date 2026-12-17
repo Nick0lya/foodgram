@@ -1,7 +1,6 @@
 """Команда загрузки ингредиентов из JSON-файла."""
-from recipes.models import Ingredient
-
 from ._base_import import BaseImportCommand
+from recipes.models import Ingredient
 
 
 class Command(BaseImportCommand):

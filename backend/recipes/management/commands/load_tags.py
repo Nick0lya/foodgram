@@ -1,7 +1,6 @@
 """Команда загрузки тегов из JSON-файла."""
-from recipes.models import Tag
-
 from ._base_import import BaseImportCommand
+from recipes.models import Tag
 
 
 class Command(BaseImportCommand):
