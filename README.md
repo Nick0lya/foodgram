@@ -1,4 +1,5 @@
 # Foodgram — сервис рецептов
+[![Foodgram CI/CD](https://github.com/Nick0lya/foodgram/actions/workflows/main.yml/badge.svg)](https://github.com/Nick0lya/foodgram/actions/workflows/main.yml)
 
 **Foodgram** — веб-приложение для публикации и хранения рецептов. Пользователи могут создавать рецепты, добавлять их в избранное и список покупок, подписываться на других авторов и скачивать сводный список ингредиентов.
 
