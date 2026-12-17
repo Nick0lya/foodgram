@@ -1,8 +1,4 @@
-"""Модели приложения recipes.
-
-Содержит модели User, Follow, Tag, Ingredient, Recipe, RecipeIngredient,
-UserRecipeBase, Favorite и Purchase.
-"""
+"""Модели приложения recipes."""
 
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
@@ -95,7 +91,6 @@ class Tag(models.Model):
     """Модель метки."""
 
     name = models.CharField('Метка', max_length=32, unique=True)
-    # slug = models.SlugField('Slug', max_length=32, unique=True)
     slug = models.SlugField('Короткое имя', max_length=32, unique=True)
 
     class Meta:

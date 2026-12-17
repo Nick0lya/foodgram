@@ -61,36 +61,6 @@ class CookingTimeFilter(admin.SimpleListFilter):
     title = 'Время приготовления'
     parameter_name = 'cooking_time_bin'
 
-    # def __init__(self, request, params, model, model_admin):
-    #     """Вычисляет пороги по текущему набору рецептов."""
-    #     recipes = model_admin.get_queryset(request)
-    #     times = list(
-    #         recipes.order_by('cooking_time')
-    #         .values_list('cooking_time', flat=True)
-    #     )
-    #     if times:
-    #         count = len(times)
-    #         self.min_cooking_time = times[0]
-    #         self.fast_limit = times[count // 3]
-    #         self.medium_limit = times[2 * count // 3]
-    #         self.max_cooking_time = times[-1]
-    #     else:
-    #         self.min_cooking_time = None
-    #         self.fast_limit = None
-    #         self.medium_limit = None
-    #         self.max_cooking_time = None
-    #     super().__init__(request, params, model, model_admin)
-
-    # def get_ranges(self):
-    #     """Диапазоны времени приготовления для вариантов фильтра."""
-    #     if self.fast_limit is None:
-    #         return {}
-    #     return {
-    #         'fast': (self.min_cooking_time, self.fast_limit),
-    #         'medium': (self.fast_limit + 1, self.medium_limit),
-    #         'long': (self.medium_limit + 1, self.max_cooking_time),
-    #     }
-
     def lookups(self, request, model_admin):
         """Возвращает варианты фильтра с количеством рецептов."""
         # if self.fast_limit is None:
@@ -127,7 +97,6 @@ class CookingTimeFilter(admin.SimpleListFilter):
 
     def queryset(self, request, recipes):
         """Фильтрует рецепты по выбранному диапазону времени."""
-        # ranges = self.get_ranges()
         value = self.value()
         if value not in self.ranges:
             return recipes

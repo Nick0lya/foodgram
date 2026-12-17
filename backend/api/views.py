@@ -5,15 +5,11 @@
 и коротких ссылок.
 """
 
-# from io import BytesIO
 
 from django.db.models import Prefetch, Sum
-# from django.http import FileResponse
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
-# from django.template.backends.django import DjangoTemplates
 from django.urls import reverse
-# from django.utils import timezone
 from django_filters.rest_framework import DjangoFilterBackend
 from djoser.views import UserViewSet
 from rest_framework import status, viewsets
@@ -39,26 +35,6 @@ from .serializers import (
 )
 from .shopping_list import build_shopping_list_text
 
-# Отдельный движок для текстовых отчётов: HTML-экранирование не нужно.
-# text_engine = DjangoTemplates({
-#     'NAME': 'text_reports',
-#     'DIRS': [],
-#     'APP_DIRS': False,
-#     'OPTIONS': {'autoescape': False},
-# })
-#
-# HEADER = text_engine.from_string(
-#     'Список покупок от {{ date|date:"d.m.Y" }}'
-# )
-# INGREDIENT_LINE = text_engine.from_string(
-#     '{{ num }}. {{ name|capfirst }} ({{ unit }}) — {{ amount }}'
-# )
-# RECIPE_LINE = text_engine.from_string(
-#     '{{ num }}. «{{ name }}» — {{ author }}'
-#     '{% if tags %} (теги: {{ tags }}){% endif %}'
-# )
-# SEPARATOR = '-' * 40
-
 
 class ExtendedUserViewSet(UserViewSet):
     """Расширенный вьюсет пользователей с подписками."""
@@ -68,9 +44,6 @@ class ExtendedUserViewSet(UserViewSet):
 
     def get_permissions(self):
         """Для действия me требуется аутентификация."""
-        # if self.action == 'me':
-        #     self.permission_classes = (IsAuthenticated,)
-        # return super().get_permissions()
         if self.action == 'me':
             return (IsAuthenticated(),)
         return super().get_permissions()
@@ -225,8 +198,6 @@ class RecipeViewSet(viewsets.ModelViewSet):
     )
     def get_short_link(self, request, pk=None):
         """Получение короткой ссылки на рецепт."""
-        # recipe = get_object_or_404(Recipe, pk=pk)
-        # url = reverse('recipes:recipe-short-link', args=[recipe.pk])
         if not Recipe.objects.filter(pk=pk).exists():
             raise Http404('Рецепт не найден.')
         url = reverse('recipes:recipe-short-link', args=[pk])
@@ -303,42 +274,12 @@ class RecipeViewSet(viewsets.ModelViewSet):
             .annotate(amount=Sum('amount'))
             .order_by('ingredient__name')
         )
-        # text = '\n'.join([
-        #     HEADER.render({'date': timezone.localdate()}),
-        #     SEPARATOR,
-        #     'Продукты:',
-        #     *[
-        #         INGREDIENT_LINE.render({
-        #             'num': num,
-        #             'name': row['ingredient__name'],
-        #             'unit': row['ingredient__measurement_unit'],
-        #             'amount': row['amount'],
-        #         })
-        #         for num, row in enumerate(ingredients, start=1)
-        #     ],
-        #     SEPARATOR,
-        #     'Рецепты:',
-        #     *[
-        #         RECIPE_LINE.render({
-        #             'num': num,
-        #             'name': recipe.name,
-        #             'author': recipe.author.username,
-        #             'tags': ', '.join(
-        #                 tag.name for tag in recipe.tags.all()
-        #             ),
-        #         })
-        #         for num, recipe in enumerate(recipes, start=1)
-        #     ],
-        #     '',
-        # ])
         text = build_shopping_list_text(ingredients, recipes)
         return FileResponse(
-            # BytesIO(text.encode('utf-8')),
             text,
             as_attachment=True,
             filename='shopping_list.txt',
             content_type='text/plain',
-            # FileResponse не ставит Content-Disposition для строки.
             headers={
                 'Content-Disposition': (
                     'attachment; filename="shopping_list.txt"'
