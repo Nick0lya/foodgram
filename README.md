@@ -111,8 +111,6 @@ foodgram/
 Сайт откроется на [http://localhost](http://localhost),  
 админка — на [http://localhost/admin/](http://localhost/admin/),  
 спецификация API — на [http://localhost/api/docs/](http://localhost/api/docs/).  
-  
-[https://foodgram-nick.duckdns.org](https://foodgram-nick.duckdns.org)
 
 ---
 
@@ -126,9 +124,10 @@ foodgram/
             foodgram-backend (gunicorn) + foodgram-db (PostgreSQL)
 
 ### 1. Клонировать репозиторий
-    '''Bash
+    ```Bash
     git clone https://github.com/Nick0lya/foodgram.git ~/foodgram
     cd foodgram
+    ```
 
 **Подготовка сервера (один раз)**
 ### 2. Создать каталог и .env
@@ -151,11 +150,11 @@ foodgram/
 
 ## Тестирование
 ### Pytest (155 тестов)
-    '''Bash
+    ```Bash
     cd backend
     pip install -r requirements-dev.txt
     pytest -q
-    pytest --cov=. --cov-report=html   # с отчётом о покрытии
+    ```
 
 ### Postman (222 теста)
     Импорт коллекции из postman_collection/foodgram.postman_collection.json.
@@ -183,5 +182,5 @@ foodgram/
 - `POST /api/users/{id}/subscribe/` — подписка
 
 ## Автор
-- [Nick0lya](mailto:Nick0lya@mail.ru)
-- Репозиторий: [https://github.com/Nick0lya/foodgram](https://github.com/Nick0lya/foodgram)
+[Nick0lya](mailto:Nick0lya@mail.ru)  
+Репозиторий: [https://github.com/Nick0lya/foodgram](https://github.com/Nick0lya/foodgram)
