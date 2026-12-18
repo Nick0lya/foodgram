@@ -7,9 +7,10 @@ from django.db.models import Count, ImageField
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
-from .models import (Favorite, Follow, Ingredient, Purchase, Recipe,
-                     RecipeIngredient, Tag, User,)
-
+from .models import (
+    Favorite, Follow, Ingredient, Purchase, Recipe, RecipeIngredient, Tag,
+    User,
+)
 
 admin.site.unregister(Group)
 
@@ -89,8 +90,6 @@ class CookingTimeFilter(admin.SimpleListFilter):
 
     title = 'Время приготовления'
     parameter_name = 'cooking_time_bin'
-    list_display = ('cooking_time_display',)
-
 
     def lookups(self, request, model_admin):
         # """Возвращает варианты фильтра с количеством рецептов."""
@@ -125,13 +124,6 @@ class CookingTimeFilter(admin.SimpleListFilter):
         if value not in self.ranges:
             return recipes
         return recipes.filter(cooking_time__range=self.ranges[value])
-
-    @admin.display(
-        description=mark_safe('Время<br>(мин)'),
-        ordering='cooking_time',
-    )
-    def cooking_time_display(self, recipe):
-        return recipe.cooking_time
 
 
 class HasRecipesFilter(HasRelatedObjectsFilter):
@@ -181,9 +173,7 @@ class UserAdmin(RecipesCountMixin, BaseUserAdmin):
         (
             'Персональная информация',
             {
-                'fields': (
-                    'username', 'first_name', 'last_name', 'avatar',
-                ),  # avatar_preview),
+                'fields': ('username', 'first_name', 'last_name', 'avatar',),
             },
         ),
         (
@@ -294,7 +284,7 @@ class RecipeAdmin(admin.ModelAdmin):
     """Админка для модели Recipe."""
 
     list_display = (
-        'id', 'name', 'cooking_time', 'author', 'favorites_count',
+        'id', 'name', 'cooking_time_display', 'author', 'favorites_count',
         'ingredients_display', 'tags_display', 'image_preview',
     )
     search_fields = ('name', 'author__username',
@@ -315,6 +305,13 @@ class RecipeAdmin(admin.ModelAdmin):
     )
     def favorites_count(self, recipe):
         return recipe.favorites_count_annotated
+
+    @admin.display(
+        description=mark_safe('Время<br>(мин)'),
+        ordering='cooking_time',
+    )
+    def cooking_time_display(self, recipe):
+        return recipe.cooking_time
 
     @admin.display(description='Продукты')
     @mark_safe
