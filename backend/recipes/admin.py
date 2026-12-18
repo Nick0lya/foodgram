@@ -210,7 +210,7 @@ class UserAdmin(RecipesCountMixin, BaseUserAdmin):
             },
         ),
     )
-    formfield_overrides = {ImageField: {'widget': AdminImagePreviewWidget},}
+    formfield_overrides = {ImageField: {'widget': AdminImagePreviewWidget}}
 
     def get_queryset(self, request):
         """Дополняет аннотации миксина подписками и подписчиками."""
@@ -219,7 +219,7 @@ class UserAdmin(RecipesCountMixin, BaseUserAdmin):
             subscriptions_count_annotated=Count(
                 'subscriptions', distinct=True),
             followers_count_annotated=Count(
-                'author_subscriptions', distinct=True),
+                'author_subscriptions', distinct=True)
         )
 
     @admin.display(description='Подписок',
@@ -292,7 +292,7 @@ class RecipeAdmin(admin.ModelAdmin):
                      'tags__name', 'ingredients__name',)
     list_filter = ('tags', 'author', CookingTimeFilter)
     inlines = (RecipeIngredientInline,)
-    formfield_overrides = {ImageField: {'widget': AdminImagePreviewWidget},}
+    formfield_overrides = {ImageField: {'widget': AdminImagePreviewWidget}}
 
     def get_queryset(self, request):
         """Аннотирует список рецептов количеством в избранном."""
@@ -340,6 +340,7 @@ class RecipeAdmin(admin.ModelAdmin):
 @admin.register(RecipeIngredient)
 class RecipeIngredientAdmin(admin.ModelAdmin):
     """Админка для модели RecipeIngredient."""
+
     list_display = ('id', 'recipe', 'ingredient', 'amount')
     search_fields = ('recipe__name', 'ingredient__name')
 
