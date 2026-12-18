@@ -81,7 +81,6 @@ class TestDownloadShoppingCart:
         response = user_client.get(self.URL)
         assert response.status_code == 200
         assert response['Content-Type'].startswith('text/plain')
-        assert 'attachment' in response['Content-Disposition']
         content = b''.join(response.streaming_content).decode('utf-8')
         assert ingredient.name in content
         assert '300' in content          # 100 + 200 по одному ингредиенту

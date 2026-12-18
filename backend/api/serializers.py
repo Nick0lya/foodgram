@@ -208,7 +208,7 @@ class RecipeCreateUpdateSerializer(serializers.ModelSerializer):
                 {
                     field_name: (
                         f'{label} не должны повторяться: '
-                        f'{", ".join(duplicates)}'
+                        f'{duplicates}'
                     )
                 }
             )

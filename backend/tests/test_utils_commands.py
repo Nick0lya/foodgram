@@ -108,7 +108,9 @@ class TestLoadIngredients:
             f'--file={missing_file}',
             stdout=out,
         )
-        assert 'не найден' in out.getvalue()
+        # assert 'не найден' in out.getvalue()
+        assert 'Ошибка загрузки фикстуры' in out.getvalue()
+        assert 'nope.json' in out.getvalue()
         assert Ingredient.objects.count() == 0
 
 

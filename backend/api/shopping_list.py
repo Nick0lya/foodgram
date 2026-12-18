@@ -11,9 +11,7 @@ text_engine = DjangoTemplates({
     'OPTIONS': {'autoescape': False},
 })
 
-HEADER = text_engine.from_string(
-    'Список покупок от {{ date|date:"d.m.Y" }}'
-)
+HEADER = text_engine.from_string('Список покупок от {{ date|date:"d E Y" }}')
 INGREDIENT_LINE = text_engine.from_string(
     '{{ num }}. {{ name|capfirst }} ({{ unit }}) — {{ amount }}'
 )

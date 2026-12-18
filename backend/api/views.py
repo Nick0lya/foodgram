@@ -199,7 +199,7 @@ class RecipeViewSet(viewsets.ModelViewSet):
     def get_short_link(self, request, pk=None):
         """Получение короткой ссылки на рецепт."""
         if not Recipe.objects.filter(pk=pk).exists():
-            raise Http404('Рецепт не найден.')
+            raise Http404('Рецепт с id={pk} не найден.')
         url = reverse('recipes:recipe-short-link', args=[pk])
         return Response({'short-link': request.build_absolute_uri(url)})
 
@@ -280,9 +280,4 @@ class RecipeViewSet(viewsets.ModelViewSet):
             as_attachment=True,
             filename='shopping_list.txt',
             content_type='text/plain',
-            headers={
-                'Content-Disposition': (
-                    'attachment; filename="shopping_list.txt"'
-                ),
-            },
         )

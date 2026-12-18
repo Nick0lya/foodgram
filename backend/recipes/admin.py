@@ -1,11 +1,40 @@
 """Настройки админ-панели для приложения recipes."""
 from django.contrib import admin
+from django.contrib.admin.widgets import AdminFileWidget
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from django.db.models import Count
+from django.contrib.auth.models import Group
+from django.db.models import Count, ImageField
+from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
 from .models import (Favorite, Follow, Ingredient, Purchase, Recipe,
                      RecipeIngredient, Tag, User,)
+
+
+admin.site.unregister(Group)
+
+
+class AdminImagePreviewWidget(AdminFileWidget):
+    """Выводит превью картинки рядом со стандартным file input."""
+
+    def render(self, name, value, attrs=None, renderer=None):
+        widget = super().render(
+            name, value, attrs=attrs, renderer=renderer,
+        )
+        if not value or not hasattr(value, 'url'):
+            return widget
+        return format_html(
+            '<div style="display: flex; align-items: center; '
+            'gap: 10px; flex-wrap: wrap;">{}{}</div>',
+            widget,
+            format_html(
+                '<a href="{0}" target="_blank">'
+                '<img src="{0}" alt="" '
+                'style="max-height: 90px; max-width: 140px;">'
+                '</a>',
+                value.url,
+            ),
+        )
 
 
 class RecipesCountMixin:
@@ -62,9 +91,8 @@ class CookingTimeFilter(admin.SimpleListFilter):
     parameter_name = 'cooking_time_bin'
 
     def lookups(self, request, model_admin):
-        """Возвращает варианты фильтра с количеством рецептов."""
-        # if self.fast_limit is None:
-        #     return []
+        # """Возвращает варианты фильтра с количеством рецептов."""
+        """Возвращает варианты фильтра по времени приготовления."""
         recipes = model_admin.get_queryset(request)
         times = (
             recipes.order_by('cooking_time')
@@ -83,16 +111,10 @@ class CookingTimeFilter(admin.SimpleListFilter):
             'medium': (fast_limit + 1, medium_limit),
             'long': (medium_limit + 1, max_cooking_time),
         }
-        fast = recipes.filter(
-            cooking_time__range=self.ranges['fast']).count()
-        medium = recipes.filter(
-            cooking_time__range=self.ranges['medium']).count()
-        long_ = recipes.filter(
-            cooking_time__range=self.ranges['long']).count()
         return [
-            ('fast', f'быстрые, до {fast_limit} мин ({fast})'),
-            ('medium', f'средние, до {medium_limit} мин ({medium})'),
-            ('long', f'долгие, больше {medium_limit} мин ({long_})'),
+            ('fast', f'быстрые, до {fast_limit} мин'),
+            ('medium', f'средние, до {medium_limit} мин'),
+            ('long', f'долгие, больше {medium_limit} мин'),
         ]
 
     def queryset(self, request, recipes):
@@ -145,13 +167,14 @@ class UserAdmin(RecipesCountMixin, BaseUserAdmin):
         HasRecipesFilter, HasSubscriptionsFilter, HasFollowersFilter,
     )
     ordering = ('-date_joined',)
-
     fieldsets = (
         (None, {'fields': ('email', 'password')}),
         (
             'Персональная информация',
             {
-                'fields': ('username', 'first_name', 'last_name', 'avatar',),
+                'fields': (
+                    'username', 'first_name', 'last_name', 'avatar',
+                ),  # avatar_preview),
             },
         ),
         (
@@ -171,7 +194,6 @@ class UserAdmin(RecipesCountMixin, BaseUserAdmin):
             {'fields': ('last_login', 'date_joined')},
         ),
     )
-
     add_fieldsets = (
         (
             None,
@@ -188,6 +210,7 @@ class UserAdmin(RecipesCountMixin, BaseUserAdmin):
             },
         ),
     )
+    formfield_overrides = {ImageField: {'widget': AdminImagePreviewWidget},}
 
     def get_queryset(self, request):
         """Дополняет аннотации миксина подписками и подписчиками."""
@@ -269,6 +292,7 @@ class RecipeAdmin(admin.ModelAdmin):
                      'tags__name', 'ingredients__name',)
     list_filter = ('tags', 'author', CookingTimeFilter)
     inlines = (RecipeIngredientInline,)
+    formfield_overrides = {ImageField: {'widget': AdminImagePreviewWidget},}
 
     def get_queryset(self, request):
         """Аннотирует список рецептов количеством в избранном."""
@@ -311,6 +335,14 @@ class RecipeAdmin(admin.ModelAdmin):
             f'style="max-height: 60px; max-width: 100px;" '
             f'alt="{recipe.name}">'
         )
+
+
+@admin.register(RecipeIngredient)
+class RecipeIngredientAdmin(admin.ModelAdmin):
+    """Админка для модели RecipeIngredient."""
+    list_display = ('id', 'recipe', 'ingredient', 'amount')
+    search_fields = ('recipe__name', 'ingredient__name')
+    list_filter = ('recipe', 'ingredient')
 
 
 @admin.register(Favorite, Purchase)

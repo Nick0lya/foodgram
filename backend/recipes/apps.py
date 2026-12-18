@@ -7,3 +7,4 @@ class RecipesConfig(AppConfig):
     """Конфигурация Django-приложения recipes."""
 
     name = 'recipes'
+    verbose_name = 'Рецепты'
