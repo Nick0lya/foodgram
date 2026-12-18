@@ -89,6 +89,8 @@ class CookingTimeFilter(admin.SimpleListFilter):
 
     title = 'Время приготовления'
     parameter_name = 'cooking_time_bin'
+    list_display = ('cooking_time_display',)
+
 
     def lookups(self, request, model_admin):
         # """Возвращает варианты фильтра с количеством рецептов."""
