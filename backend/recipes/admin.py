@@ -124,6 +124,13 @@ class CookingTimeFilter(admin.SimpleListFilter):
             return recipes
         return recipes.filter(cooking_time__range=self.ranges[value])
 
+    @admin.display(
+        description=mark_safe('Время<br>(мин)'),
+        ordering='cooking_time',
+    )
+    def cooking_time_display(self, recipe):
+        return recipe.cooking_time
+
 
 class HasRecipesFilter(HasRelatedObjectsFilter):
     """Фильтр пользователей: есть ли рецепты."""
