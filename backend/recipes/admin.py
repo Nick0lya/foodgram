@@ -342,7 +342,6 @@ class RecipeIngredientAdmin(admin.ModelAdmin):
     """Админка для модели RecipeIngredient."""
     list_display = ('id', 'recipe', 'ingredient', 'amount')
     search_fields = ('recipe__name', 'ingredient__name')
-    list_filter = ('recipe', 'ingredient')
 
 
 @admin.register(Favorite, Purchase)
